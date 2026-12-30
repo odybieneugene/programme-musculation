@@ -1,5 +1,5 @@
-// RÃ©seau d'abord (les mises Ã  jour arrivent tout de suite), cache en secours hors ligne.
-var CACHE = "muscu-v14";
+// Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours hors ligne.
+var CACHE = "muscu-v15";
 var FILES = ["./", "manifest.webmanifest", "favicon.svg", "favicon-48.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function(e){
