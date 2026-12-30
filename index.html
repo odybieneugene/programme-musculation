@@ -151,6 +151,12 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
     <div class="chips" id="heroChips"></div>
   </div>
 
+  <div class="card" id="saveCard" hidden>
+    <h3 id="saveTxt"></h3>
+    <p>Une copie vous permet de retrouver votre suivi dans un autre navigateur.</p>
+    <div class="acts" style="justify-content:flex-start;margin-bottom:0"><button class="btn" id="saveNow">Sauvegarder</button><button class="btn ghost" id="saveLater">Plus tard</button></div>
+  </div>
+
   <h2 class="sec">La règle des 3</h2>
   <div class="card">
     <div class="rule"><div class="k">1</div><span>Trois séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux.</span></div>
@@ -224,7 +230,7 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
   <div class="card"><select class="pick" id="chartPick" aria-label="Exercice à afficher"></select><div id="chart"></div></div>
   <h2 class="sec">Historique</h2>
   <div class="card" id="history"><div class="empty">Aucune séance enregistrée pour l’instant.</div></div>
-  <p class="note">Données stockées uniquement sur cet appareil. Pensez à les sauvegarder de temps en temps.</p>
+  <p class="note">Données stockées uniquement dans ce navigateur. « Restaurer » ajoute les séances du fichier à celles déjà présentes, sans doublon.</p>
   <div class="acts"><button class="btn ghost" id="expBtn">Sauvegarder</button><button class="btn ghost" id="impBtn">Restaurer</button><button class="btn ghost" id="resetBtn">Effacer l’historique</button></div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
 </section>
@@ -319,12 +325,28 @@ function goal(e, last){
   return {was:was, up:false, txt:(timed(e) ? "" : "Même charge. ") + "Objectif : " + e.sets + " × " + hi + u + "."};
 }
 
+// Chaque séance a un identifiant, pour fusionner deux sauvegardes sans doublon.
+// Les anciennes séances en reçoivent un tiré de leur contenu : le même partout.
+function giveIds(hist){
+  var seen = {};
+  hist.forEach(function(h){
+    var id = h.id;
+    if(!id){
+      var base = h.date + "|" + h.type;
+      EX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v) base += "|" + e.id + ":" + (v.kg || "") + ":" + (v.reps || ""); });
+      id = base; for(var n = 2; seen[id]; n++) id = base + "#" + n;
+      h.id = id;
+    }
+    seen[id] = 1;
+  });
+  return hist;
+}
 function loadSt(){
   try{
     var s = JSON.parse(localStorage.getItem(KEY));
-    if(s && s.history){ s.draft = s.draft || {}; s.checks = s.checks || {}; s.fold = s.fold || {}; if(!s.start && s.history.length) s.start = s.history[0].date; return s; }
+    if(s && s.history){ s.draft = s.draft || {}; s.checks = s.checks || {}; s.fold = s.fold || {}; s.gone = s.gone || []; giveIds(s.history); if(s.dirty === undefined) s.dirty = s.history.length; if(!s.start && s.history.length) s.start = s.history[0].date; return s; }
   }catch(e){}
-  return {start:null, history:[], draft:{}, checks:{}, fold:{}};
+  return {start:null, history:[], draft:{}, checks:{}, fold:{}, gone:[], dirty:0};
 }
 var st = loadSt();
 function saveSt(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
@@ -371,7 +393,12 @@ function openApp(){
 var toastT = null;
 function toast(msg){ var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on"); if(toastT) clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
 
+function renderSave(){
+  document.getElementById("saveCard").hidden = !st.dirty || !!st.later;
+  document.getElementById("saveTxt").textContent = st.dirty > 1 ? st.dirty + " séances à sauvegarder" : "1 séance à sauvegarder";
+}
 function renderHome(){
+  renderSave();
   var n = weekNum(), s = weekSessions().length, t = nextType();
   var wl = document.getElementById("weekLabel"), wc = document.getElementById("weekCount"), wb = document.getElementById("weekBar"), ch = document.getElementById("heroChips");
   if(!st.start){
@@ -392,7 +419,7 @@ function renderHome(){
   else if(doneToday()) act = '<span class="chip go">Séance faite. Repos, puis <b>séance ' + t + '</b></span><button class="btn ghost" data-view="' + t + '" ' + B + '>Lancer la séance ' + t + ' quand même</button>';
   else act = '<button class="btn" data-view="' + t + '" ' + B + '>Démarrer la séance ' + t + '</button>';
   ch.innerHTML = dots + act;
-  var ab = document.getElementById("againBtn"); if(ab) ab.onclick = function(){ st.start = todayISO(); saveSt(); renderAll(); toast("Nouveau cycle lancé. Votre historique est conservé."); };
+  var ab = document.getElementById("againBtn"); if(ab) ab.onclick = function(){ st.start = todayISO(); st.cycle = Date.now(); saveSt(); renderAll(); toast("Nouveau cycle lancé. Votre historique est conservé."); };
 }
 
 function renderLists(){
@@ -442,7 +469,8 @@ function validate(type){
     var v = st.draft[e.id];
     if(v && (v.kg || v.reps)) entries[e.id] = {kg: v.kg || "", reps: v.reps || ""};
   });
-  st.history.push({date: todayISO(), type: type, entries: entries, done: done, total: list.length});
+  st.dirty++; st.later = false;
+  st.history.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,8), at: Date.now(), date: todayISO(), type: type, entries: entries, done: done, total: list.length});
   if(!st.start) st.start = todayISO();
   EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; st.draft[e.id] = {kg:"", reps:""}; } });
   saveSt(); renderAll();
@@ -517,23 +545,56 @@ document.getElementById("chartPick").addEventListener("change", function(ev){ ch
 
 // ---------- Sauvegarde
 function exportData(){
-  var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], {type:"application/json"}));
-  a.href = url; a.download = "objecfit-" + todayISO() + ".json"; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  var name = "objecfit-" + todayISO() + ".json", txt = JSON.stringify(st, null, 2);
+  var ok = function(){ st.dirty = 0; saveSt(); renderSave(); toast("Copie créée : " + name); };
+  var dl = function(){
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([txt], {type:"application/json"}));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000); ok();
+  };
+  // Sur téléphone, le menu de partage permet d’envoyer la copie vers Drive, Fichiers, un e-mail…
+  var f = null; try{ f = new File([txt], name, {type:"application/json"}); }catch(e){}
+  if(f && window.matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files:[f]})){
+    navigator.share({files:[f]}).then(ok, function(e){ if(!e || e.name !== "AbortError") dl(); });
+  } else dl();
 }
 function okDate(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }
+function plur(n, w){ return n + " " + w.split(" ").map(function(x){ return x + (n > 1 ? "s" : ""); }).join(" "); }
+function mergeData(inc, gone, start, cycle){
+  var has = {}, wasEmpty = !st.history.length; st.history.forEach(function(h){ has[h.id] = 1; });
+  var add = inc.filter(function(h){ return !has[h.id]; });
+  // Séances supprimées ici mais présentes dans le fichier
+  var back = add.filter(function(h){ return st.gone.indexOf(h.id) > -1; });
+  if(back.length && !confirm("Le fichier contient " + plur(back.length, "séance") + " que vous aviez supprimée" + (back.length>1?"s":"") + " ici. Remettre ?")) add = add.filter(function(h){ return back.indexOf(h) < 0; });
+  // Séances supprimées dans l’autre navigateur mais présentes ici
+  var del = st.history.filter(function(h){ return gone.indexOf(h.id) > -1; });
+  if(del.length && confirm(plur(del.length, "séance") + " de ce navigateur " + (del.length>1?"ont été supprimées":"a été supprimée") + " dans l’autre. Supprimer ici aussi ?")){
+    st.history = st.history.filter(function(h){ return del.indexOf(h) < 0; });
+    del.forEach(function(h){ st.gone.push(h.id); });
+  }
+  st.gone = st.gone.filter(function(id){ return !add.some(function(h){ return h.id === id; }); });
+  st.history = st.history.concat(add).map(function(h, i){ return {h:h, i:i}; }).sort(function(a, b){
+    return a.h.date < b.h.date ? -1 : a.h.date > b.h.date ? 1 : ((a.h.at || 0) - (b.h.at || 0)) || a.i - b.i;
+  }).map(function(x){ return x.h; });
+  // Début du programme : le dernier cycle relancé, sinon la date la plus ancienne
+  var mine = st.cycle || 0;
+  if(start && (!st.start || wasEmpty || cycle > mine || (cycle === mine && start < st.start))){ st.start = start; st.cycle = cycle; }
+  if(!st.start && st.history.length) st.start = st.history[0].date;
+  st.dirty = Math.min(st.dirty, st.history.length);
+  saveSt(); renderAll();
+  toast(add.length ? plur(add.length, "séance ajoutée") + ". Total : " + st.history.length + "." : "Tout était déjà là, rien à ajouter.");
+}
 function importData(file){
   var fr = new FileReader();
   fr.onload = function(){
     var s = null; try{ s = JSON.parse(fr.result); }catch(e){}
     if(!s || !Array.isArray(s.history) || !s.history.every(function(h){ return h && okDate(h.date) && LBL.hasOwnProperty(h.type); })){ toast("Ce fichier n’est pas une sauvegarde valide."); return; }
-    if(!confirm("Remplacer les données actuelles par cette sauvegarde (" + s.history.length + " séance" + (s.history.length>1?"s":"") + ") ?")) return;
-    var hist = s.history.map(function(h){
+    var inc = giveIds(s.history.map(function(h){
       var en = {}; EX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v) en[e.id] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; });
-      var o = {date:h.date, type:h.type, entries:en}; if(+h.total){ o.done = +h.done || 0; o.total = +h.total; } return o;
-    });
-    st = {start: okDate(s.start) ? s.start : (hist.length ? hist[0].date : null), history:hist, draft:{}, checks:{}, fold:{}};
-    saveSt(); renderAll(); toast("Sauvegarde restaurée.");
+      var o = {date:h.date, type:h.type, entries:en}; if(+h.total){ o.done = +h.done || 0; o.total = +h.total; }
+      if(typeof h.id === "string" && h.id) o.id = h.id; if(+h.at) o.at = +h.at; return o;
+    }));
+    mergeData(inc, Array.isArray(s.gone) ? s.gone.filter(function(x){ return typeof x === "string"; }) : [], okDate(s.start) ? s.start : null, +s.cycle || 0);
   };
   fr.readAsText(file);
 }
@@ -563,14 +624,16 @@ document.addEventListener("click", function(ev){
   if(t.id === "valB"){ validate("B"); return; }
   if(t.id === "valP"){ validate("P"); return; }
   if(t.id === "resumeBtn"){ resume(); return; }
+  if(t.id === "saveNow"){ exportData(); return; }
+  if(t.id === "saveLater"){ st.later = true; saveSt(); renderSave(); return; }
   if(t.id === "expBtn"){ exportData(); return; }
   if(t.id === "impBtn"){ document.getElementById("impFile").click(); return; }
   if(t.classList.contains("del")){
     var h = st.history[+t.getAttribute("data-i")];
-    if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.history.splice(+t.getAttribute("data-i"), 1); saveSt(); renderAll(); toast("Séance supprimée."); }
+    if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.gone.push(h.id); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
     return;
   }
-  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ st = {start:null, history:[], draft:{}, checks:{}, fold:{}}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
+  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ st = {start:null, history:[], draft:{}, checks:{}, fold:{}, gone:[], dirty:0}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
 });
 
 // Mémorise les consignes repliées ou dépliées
