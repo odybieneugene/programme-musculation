@@ -905,7 +905,7 @@ function resume(){
 // À l’ouverture : séance en cours > repos du jour > séance suivante
 function openApp(){
   if(inProgress()) resume();
-  else if(!st.start || weekNum() > 12 || doneToday()) go("accueil");
+  else if(weekNum() > 12 || doneToday()) go("accueil");
   else { go(nextType()); toast("C’est au tour de la séance " + nextType() + "."); }
 }
 
@@ -1666,8 +1666,9 @@ function finishWizard(){
   st.plan = {};
   applyProgram(); saveSt();
   closeWizard();
-  renderAll(); go("accueil");
-  toast(was ? "C’est à jour, " + nm + " : programme adapté." : "Bienvenue " + nm + " ! Votre programme est prêt.");
+  renderAll();
+  if(inProgress()){ resume(); }
+  else { var nt = nextType(); go(nt); toast(was ? "C’est à jour, " + nm + " : programme adapté. Séance " + nt + "." : "Bienvenue " + nm + " ! Votre programme est prêt : séance " + nt + "."); }
 }
 document.getElementById("wizard").addEventListener("click", function(ev){
   if(!wzd) return;
