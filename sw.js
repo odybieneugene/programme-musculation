@@ -1,6 +1,6 @@
 // Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours hors ligne.
-var CACHE = "muscu-v4";
-var FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+var CACHE = "muscu-v5";
+var FILES = ["./", "manifest.webmanifest", "favicon.svg", "favicon-48.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
