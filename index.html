@@ -19,7 +19,6 @@ body{margin:0;background:#0d0f13;background-image:radial-gradient(900px 380px at
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 header.wrap{padding-top:calc(26px + env(safe-area-inset-top));padding-bottom:10px}
 body.inner header{display:none}
-body.inner main{padding-top:env(safe-area-inset-top)}
 .logo{display:block;width:190px;height:auto;margin:0 0 14px -2px}
 h1{font-size:30px;line-height:1.08;margin:8px 0 6px;letter-spacing:-.02em}
 header p{margin:0;color:var(--muted);font-size:14px}
@@ -55,8 +54,28 @@ h2.sec{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--
 .mini:first-of-type{border-top:none}
 .mini b{color:var(--muted);font-weight:600;font-size:13px}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px}
-.ex{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
-@media(min-width:640px){.ex{scroll-margin-top:68px}}
+.ex{scroll-margin-top:calc(72px + env(safe-area-inset-top))}
+.prog{position:sticky;top:0;z-index:25;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;background:rgba(13,15,19,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prog h2{margin:0;font-size:15px;font-weight:800}
+.prog span{font-size:13px;color:var(--muted);font-weight:600}
+.prog .bar{margin:8px 0 0}
+.prog.full .bar i{background:var(--ok)}
+.prog.full span{color:var(--ok)}
+.view.sess{padding-top:0}
+body.inner main{padding-top:0}
+body.inner #view-suivi{padding-top:calc(16px + env(safe-area-inset-top))}
+@media(min-width:640px){.prog{top:52px;padding-top:10px}.ex{scroll-margin-top:128px}}
+.chev{display:none;border:none;background:none;color:var(--muted);width:36px;height:38px;margin-left:auto;padding:0;font-size:15px;cursor:pointer;flex:none}
+.ex.fin .chev{display:block}
+.ex.fin .done{margin-left:0}
+.ex.fin .ex-head{cursor:pointer}
+.ex.fin .ex-num{color:var(--ok)}
+.ex .sum{display:none}
+.ex.folded{border-color:#24473a}
+.ex.folded .ex-head{padding-bottom:14px}
+.ex.folded .ex-meta,.ex.folded .how,.ex.folded .ex-body,.ex.folded .ex-sub{display:none}
+.ex.folded .sum{display:block;font-size:12.5px;color:var(--muted)}
 .ex-head{display:flex;align-items:center;gap:12px;padding:14px 14px 6px}
 .ex-num{flex:0 0 30px;height:30px;border-radius:10px;background:#242936;color:var(--acc);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .ex-name{font-size:17.5px;font-weight:800;letter-spacing:-.01em}
@@ -204,22 +223,22 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
   </div>
 </section>
 
-<section class="view" id="view-A">
-  <h2 class="sec" style="margin-top:0">Séance A · full body</h2>
+<section class="view sess" id="view-A">
+  <div class="prog" id="progA"><div class="row"><h2>Séance A · full body</h2><span></span></div><div class="bar" role="progressbar" aria-label="Exercices terminés" aria-valuemin="0"><i></i></div></div>
   <div id="listA"></div>
   <div class="validate"><button class="btn full" id="valA" disabled>Valider la séance A</button></div>
   <p class="note">Machine prise ou manque de temps ? Vous pouvez valider une séance incomplète.</p>
 </section>
 
-<section class="view" id="view-B">
-  <h2 class="sec" style="margin-top:0">Séance B · full body</h2>
+<section class="view sess" id="view-B">
+  <div class="prog" id="progB"><div class="row"><h2>Séance B · full body</h2><span></span></div><div class="bar" role="progressbar" aria-label="Exercices terminés" aria-valuemin="0"><i></i></div></div>
   <div id="listB"></div>
   <div class="validate"><button class="btn full" id="valB" disabled>Valider la séance B</button></div>
   <p class="note">Machine prise ou manque de temps ? Vous pouvez valider une séance incomplète.</p>
 </section>
 
-<section class="view" id="view-P">
-  <h2 class="sec" style="margin-top:0">Séance plancher · 20 minutes</h2>
+<section class="view sess" id="view-P">
+  <div class="prog" id="progP"><div class="row"><h2>Séance plancher · 20 minutes</h2><span></span></div><div class="bar" role="progressbar" aria-label="Exercices terminés" aria-valuemin="0"><i></i></div></div>
   <div id="listP"></div>
   <div class="validate"><button class="btn full" id="valP" disabled>Valider la séance plancher</button></div>
   <p class="note">Elle compte dans vos 3 séances de la semaine, sans changer l’alternance A / B.</p>
@@ -341,6 +360,7 @@ function getSets(e){
     var q = prev[Math.min(i, prev.length-1)];
     out.push({kg: q ? q.kg : (last && last.kg) || "", r: q && e.s !== "P" ? q.r : String(lo), ok:false});
   }
+  if(st.checks[e.id]) out.forEach(function(x){ x.ok = true; }); // coché avec l’ancienne version
   if(d && (d.kg || d.reps)){ // saisie commencée avec l’ancienne version
     parseReps(d.reps).forEach(function(v, i){ out[i] = {kg:d.kg || "", r:String(v), ok:true}; });
     out.forEach(function(x){ if(d.kg) x.kg = d.kg; });
@@ -349,7 +369,9 @@ function getSets(e){
 }
 function keepSets(e, sets){
   st.draft[e.id] = {sets:sets}; st.cur = e.s;
-  st.checks[e.id] = sets.every(function(x){ return x.ok; }); saveSt();
+  var fin = sets.every(function(x){ return x.ok; });
+  if(fin !== !!st.checks[e.id]) delete st.show[e.id];
+  st.checks[e.id] = fin; saveSt();
 }
 function toEntry(e){
   var l = getSets(e).filter(function(x){ return x.ok; }).map(function(x){ return {kg:x.kg, r:x.r}; });
@@ -377,10 +399,17 @@ function setsHtml(e){
     }).join("") +
     '<div class="sedit"><button class="link addset" data-id="' + e.id + '">+ Ajouter une série</button>' + (sets.length > 1 ? '<button class="link delset" data-id="' + e.id + '">Retirer la dernière</button>' : '') + '</div>';
 }
+// Exercice terminé : le bloc se replie, un appui sur son titre le rouvre
+function foldEx(e){
+  var art = document.getElementById("ex-" + e.id), fin = !!st.checks[e.id], shut = fin && !st.show[e.id], en = fin && toEntry(e), c = art.querySelector(".chev");
+  art.classList.toggle("fin", fin); art.classList.toggle("folded", shut);
+  art.querySelector(".sum").textContent = en ? describe(e, en) : "";
+  c.textContent = shut ? "▼" : "▲"; c.setAttribute("aria-expanded", !shut); c.setAttribute("aria-label", (shut ? "Déplier : " : "Replier : ") + e.name);
+}
 function drawSets(e){
   document.getElementById("sets-" + e.id).innerHTML = setsHtml(e);
   var b = document.querySelector('.done[data-id="' + e.id + '"]'); b.classList.toggle("on", !!st.checks[e.id]); b.setAttribute("aria-pressed", !!st.checks[e.id]);
-  updateVal(e.s);
+  foldEx(e); updateVal(e.s);
 }
 function setValue(e, i, f, v){
   var sets = getSets(e), was = sets[i][f], n = num(v);
@@ -436,9 +465,9 @@ function giveIds(hist){
 function loadSt(){
   try{
     var s = JSON.parse(localStorage.getItem(KEY));
-    if(s && s.history){ s.draft = s.draft || {}; s.checks = s.checks || {}; s.fold = s.fold || {}; s.gone = s.gone || []; giveIds(s.history); if(s.dirty === undefined) s.dirty = s.history.length; if(!s.start && s.history.length) s.start = s.history[0].date; return s; }
+    if(s && s.history){ s.draft = s.draft || {}; s.checks = s.checks || {}; s.fold = s.fold || {}; s.show = s.show || {}; s.gone = s.gone || []; giveIds(s.history); if(s.dirty === undefined) s.dirty = s.history.length; if(!s.start && s.history.length) s.start = s.history[0].date; return s; }
   }catch(e){}
-  return {start:null, history:[], draft:{}, checks:{}, fold:{}, gone:[], dirty:0};
+  return {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], dirty:0};
 }
 var st = loadSt();
 function saveSt(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
@@ -524,7 +553,8 @@ function renderLists(){
       var g = goal(e, last);
       var open = st.fold[e.id] === undefined ? !last : !st.fold[e.id];
       art.innerHTML =
-        '<div class="ex-head"><div class="ex-num">' + (i+1) + '</div><div><div class="ex-name">' + e.name + '</div><div class="ex-sub">' + e.sub + '</div></div>' +
+        '<div class="ex-head"><div class="ex-num">' + (i+1) + '</div><div><div class="ex-name">' + e.name + '</div><div class="ex-sub">' + e.sub + '</div><div class="sum"></div></div>' +
+        '<button class="chev" data-id="' + e.id + '"></button>' +
         '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + e.name + ' : tout marquer comme fait">✓</button></div>' +
         '<div class="ex-meta"><span>' + e.muscles + '</span><b>' + e.sets + ' × ' + e.reps + '</b><i>repos ' + e.rest + '</i></div>' +
         '<details class="how" data-id="' + e.id + '"' + (open ? ' open' : '') + '><summary>Voir le mouvement</summary>' +
@@ -533,7 +563,7 @@ function renderLists(){
         '<div class="ex-body">' + (g ? '<div class="goal' + (g.up ? ' up' : '') + '"><b>Dernière fois : ' + esc(g.was) + '</b>' + g.txt + '</div>' : '') +
         '<div class="sets" id="sets-' + e.id + '"' + (g ? '' : ' style="margin-top:0"') + '>' + setsHtml(e) + '</div>' +
         '<div class="ex-foot">' + (timed(e) ? '<button class="rest hold" data-id="' + e.id + '">▶ Lancer la série</button>' : '') + '<button class="rest" data-s="' + e.sec + '">Repos ' + e.rest + '</button></div></div>';
-      host.appendChild(art);
+      host.appendChild(art); foldEx(e);
     });
     updateVal(type);
   });
@@ -541,18 +571,22 @@ function renderLists(){
 
 function updateVal(type){
   var list = EX.filter(function(e){ return e.s === type; });
-  var done = list.filter(function(e){ return toEntry(e); }).length;
+  var done = list.filter(function(e){ return st.checks[e.id]; }).length, full = done === list.length;
+  var pg = document.getElementById("prog"+type), bar = pg.querySelector(".bar");
+  pg.classList.toggle("full", full);
+  pg.querySelector("span").textContent = full ? "Terminé, à valider" : done + " / " + list.length + " exercices";
+  bar.setAttribute("aria-valuemax", list.length); bar.setAttribute("aria-valuenow", done); bar.firstChild.style.width = Math.round(done/list.length*100) + "%";
   var b = document.getElementById("val"+type); if(!b) return;
-  b.disabled = !done;
+  b.disabled = !list.some(function(e){ return toEntry(e); });
   var name = LBL[type].charAt(0).toLowerCase() + LBL[type].slice(1);
   b.textContent = "Valider la " + name + (done < list.length ? "  (" + done + "/" + list.length + ")" : "");
 }
 
 function validate(type){
   var list = EX.filter(function(e){ return e.s === type; });
-  var done = list.filter(function(e){ return toEntry(e); }).length;
-  if(!done) return;
-  if(done < list.length && !confirm("Séance incomplète : " + done + " exercice" + (done>1?"s":"") + " sur " + list.length + ". Valider quand même ?")) return;
+  var done = list.filter(function(e){ return st.checks[e.id]; }).length;
+  if(!list.some(function(e){ return toEntry(e); })) return;
+  if(done < list.length && !confirm("Séance incomplète : " + done + " exercice" + (done>1?"s terminés":" terminé") + " sur " + list.length + ". Valider quand même ?")) return;
   var entries = {};
   EX.filter(function(e){ return e.s === type; }).forEach(function(e){
     var v = toEntry(e); if(v) entries[e.id] = v;
@@ -560,7 +594,7 @@ function validate(type){
   st.dirty++; st.later = false;
   st.history.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,8), at: Date.now(), date: todayISO(), type: type, entries: entries, done: done, total: list.length});
   if(!st.start) st.start = todayISO();
-  EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; delete st.draft[e.id]; } });
+  EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; delete st.draft[e.id]; delete st.show[e.id]; } });
   saveSt(); renderAll();
   var w = weekSessions().length;
   stopTimer(); go("accueil");
@@ -700,6 +734,12 @@ function go(v){
 
 document.addEventListener("click", function(ev){
   var t = ev.target.closest ? ev.target.closest("button") : null;
+  var hd = ev.target.closest ? ev.target.closest(".ex.fin .ex-head") : null;
+  if(hd && (!t || t.classList.contains("chev"))){
+    var fe = exById(hd.querySelector(".chev").getAttribute("data-id"));
+    if(st.show[fe.id]) delete st.show[fe.id]; else st.show[fe.id] = 1;
+    saveSt(); foldEx(fe); return;
+  }
   if(!t) return;
   if(t.getAttribute("data-view")){ go(t.getAttribute("data-view")); return; }
   if(t.classList.contains("done")){
@@ -734,7 +774,7 @@ document.addEventListener("click", function(ev){
     if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.gone.push(h.id); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
     return;
   }
-  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ st = {start:null, history:[], draft:{}, checks:{}, fold:{}, gone:[], dirty:0}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
+  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], dirty:0}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
 });
 
 // Mémorise les consignes repliées ou dépliées
