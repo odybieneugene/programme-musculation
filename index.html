@@ -159,6 +159,15 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 #timer.big #timerStop{background:var(--acc);color:#1a0b06}
 #timer.big #timerMini{display:block}
 body.rest-big #toast{display:none}
+#go{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;border:none;background:var(--acc);color:#1a0b06;font-family:inherit;text-align:center;padding:24px;cursor:pointer}
+#go.on{display:flex;animation:go .5s steps(2,jump-none) 6 alternate}
+#go b{font-size:min(17vw,96px);line-height:1;font-weight:800;letter-spacing:-.03em}
+#go span{font-size:19px;font-weight:700}
+#go small{font-size:14px;font-weight:600}
+@keyframes go{from{background:var(--acc)}to{background:var(--acc2)}}
+@media(prefers-reduced-motion:reduce){#go.on{animation:none}}
+.sw{display:flex;gap:12px;align-items:center;font-size:14px;color:#d6dae2;padding:14px 0 2px;cursor:pointer}
+.sw input{width:24px;height:24px;flex:none;accent-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(20px);z-index:60;background:#e9e7e0;color:#14171c;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;max-width:88%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(13,15,19,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
@@ -270,6 +279,11 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
   </div>
   <h2 class="sec">Progression</h2>
   <div class="card"><select class="pick" id="chartPick" aria-label="Exercice à afficher"></select><div id="chart"></div></div>
+  <h2 class="sec">Fin du repos</h2>
+  <div class="card">
+    <button class="btn ghost full" id="ringTest">Tester la sonnerie</button>
+    <label class="sw"><input type="checkbox" id="loud"><span>Sonner même en mode silencieux (iPhone). Peut couper votre musique.</span></label>
+  </div>
   <h2 class="sec">Historique</h2>
   <div class="card" id="history"><div class="empty">Aucune séance enregistrée pour l’instant.</div></div>
   <p class="note">Données stockées uniquement dans ce navigateur. « Restaurer » ajoute les séances du fichier à celles déjà présentes, sans doublon.</p>
@@ -286,6 +300,7 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
 </div></nav>
 
 <div id="timer"><span class="tl" id="timerLbl">Repos</span><span id="timerSec">90 s</span><span class="tn" id="timerNext"></span><button id="timerAdd">+15 s</button><button id="timerStop">Stop</button><button id="timerMini">Réduire</button><span class="tk" id="timerKeep"></span></div>
+<button id="go"><b>C’est reparti</b><span id="goNext"></span><small>Touchez pour fermer</small></button>
 <div id="toast" role="status"></div>
 
 <script>
@@ -841,6 +856,7 @@ function nextInfo(){
   return "Ensuite : " + x.e.name + ", série " + (i+1) + (timed(x.e) ? "" : " (" + (l[i].kg ? l[i].kg + " kg × " : "") + l[i].r + ")");
 }
 function runTimer(){
+  hideGo();
   document.getElementById("timerAdd").style.display = hold ? "none" : "";
   document.getElementById("timerLbl").textContent = hold ? exById(hold.id).name : "Repos";
   document.getElementById("timerNext").textContent = hold ? "Objectif : " + hold.lo + " à " + hold.hi + " s" : nextInfo();
@@ -889,6 +905,35 @@ function endHold(){
   if(i === sets.length) sets.push({kg:"", r:"", ok:false});
   sets[i].r = String(n); sets[i].ok = true; keepSets(e, sets); drawSets(e); afterSet(e, i, sets[i]);
 }
+// Fin du repos : sonnerie d’environ 2,5 s, vibration si le téléphone l’autorise
+function ring(){
+  if(navigator.vibrate) navigator.vibrate([500,200,500,200,800]);
+  if(!audio) return;
+  var ses = st.loud && navigator.audioSession;
+  try{ if(ses) ses.type = "playback"; }catch(e){}
+  var play = function(){
+    var t0 = audio.currentTime + .05;
+    for(var k=0;k<3;k++) [784, 1047, 1319].forEach(function(f, i){
+      var o = audio.createOscillator(), g = audio.createGain(), t = t0 + k*.85 + i*.16;
+      o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8, t+.015); g.gain.exponentialRampToValueAtTime(.0001, t+.42);
+      o.start(t); o.stop(t+.45);
+    });
+    if(ses) setTimeout(function(){ try{ ses.type = "auto"; }catch(e){} }, 3000);
+  };
+  // iOS met parfois le son en pause (appel, autre app) : on le relance d’abord
+  if(audio.state === "running") play(); else audio.resume().then(play).catch(function(){});
+}
+var goT = null;
+function hideGo(){ clearTimeout(goT); document.getElementById("go").classList.remove("on"); }
+function showGo(next){
+  document.getElementById("goNext").textContent = next.replace("Ensuite : ", ""); document.getElementById("go").classList.add("on");
+  clearTimeout(goT); goT = setTimeout(hideGo, 4000);
+}
+document.getElementById("go").addEventListener("click", hideGo);
+document.getElementById("ringTest").addEventListener("click", function(){ unlockAudio(); ring(); toast("Rien entendu ? Montez le volume ou coupez le mode silencieux."); });
+document.getElementById("loud").checked = !!st.loud;
+document.getElementById("loud").addEventListener("change", function(ev){ st.loud = ev.target.checked; saveSt(); });
 function beep(times){
   if(navigator.vibrate) navigator.vibrate(times === 1 ? 150 : [200,100,200]);
   if(!audio) return;
@@ -905,7 +950,10 @@ function tick(){
   var left = Math.max(0, Math.ceil((timerEnd - Date.now())/1000));
   document.getElementById("timerSec").classList.remove("long");
   document.getElementById("timerSec").textContent = Math.floor(left/60) + ":" + ("0"+left%60).slice(-2);
-  if(left <= 0){ stopTimer(); beep(); toast("Repos terminé. Série suivante."); }
+  if(left <= 0){
+    var big = document.getElementById("timer").classList.contains("big"), nx = nextInfo();
+    stopTimer(); ring(); if(big) showGo(nx); toast("Repos terminé. Série suivante.");
+  }
 }
 document.getElementById("timerStop").addEventListener("click", function(){ if(hold) endHold(); else stopTimer(); });
 document.getElementById("timerMini").addEventListener("click", function(){ st.mini = true; saveSt(); sizeTimer(false); });
