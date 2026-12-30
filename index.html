@@ -75,11 +75,6 @@ h2.sec{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--
 .cues li:last-child{margin-bottom:0}
 .cues li:before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .tip{margin-top:12px;padding:9px 11px;border-left:3px solid var(--acc2);background:#1d1a14;border-radius:0 10px 10px 0;font-size:13px;color:#f1e4c0}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.fields label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted)}
-.fields input{width:100%;margin-top:4px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:#10131a;color:var(--txt);font-family:inherit;font-size:16px}
-.fields input:focus{outline:none;border-color:var(--acc)}
-.fields.one{grid-template-columns:1fr}
 button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .how summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:#c9cfda}
 .how summary::-webkit-details-marker{display:none}
@@ -98,6 +93,22 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 #tipc{position:absolute;top:0;transform:translateX(-50%);background:#e9e7e0;color:#14171c;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none;display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 6px}
 .acts .btn{font-size:13px;padding:11px 14px}
+.sets{margin-top:14px}
+.srow{display:grid;grid-template-columns:14px 1.2fr 1fr 40px;gap:6px;align-items:center;padding:5px 0}
+.srow.h{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);text-align:center;padding:0}
+.srow.t{grid-template-columns:14px 1fr 40px}
+.srow>b{color:var(--muted);font-size:14px}
+.stp{display:flex;border:1px solid var(--line);border-radius:12px;background:#10131a;overflow:hidden;min-width:0}
+.stp button{flex:0 0 34px;height:42px;border:none;background:#212631;color:var(--txt);font-family:inherit;font-size:20px;font-weight:700;padding:0;cursor:pointer;touch-action:manipulation}
+.stp button:active{background:#323948}
+.stp input{flex:1;min-width:0;width:0;border:none;background:none;color:var(--txt);font-family:inherit;font-size:16px;font-weight:700;text-align:center;padding:0}
+.stp input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--acc)}
+.sok{width:40px;height:42px;border-radius:12px;border:1.5px solid var(--acc);background:none;color:var(--acc);font-size:17px;font-weight:800;padding:0;cursor:pointer;touch-action:manipulation}
+.srow.ok .sok{background:var(--ok);border-color:var(--ok);color:#06251a}
+.srow.ok .stp{border-color:#2c6b53}
+.srow.ok>b{color:var(--ok)}
+@media(max-width:350px){.stp button{flex-basis:27px}}
+.sedit{display:flex;gap:18px}
 .ex-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .rest{border:1px solid var(--line);background:#212631;color:#dfe3ea;border-radius:99px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .rest.hold{background:var(--acc);border-color:var(--acc);color:#1a0b06;font-weight:800}
@@ -169,7 +180,7 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
     <div class="rule"><div class="k">1</div><span>Choisissez une charge qui vous laisse 1 à 2 répétitions en réserve sur la dernière série.</span></div>
     <div class="rule"><div class="k">2</div><span>Quand vos 3 séries atteignent le haut de la fourchette de l’exercice (par exemple 3×10 pour 8-10), ajoutez le plus petit cran la fois suivante : 2,5 kg sur machine ou barre, 1 à 2 kg par haltère.</span></div>
     <div class="rule"><div class="k">3</div><span>Vous repartez au bas de la fourchette avec cette nouvelle charge, puis vous regagnez des répétitions, séance après séance.</span></div>
-    <p style="margin-top:10px;font-size:13px;color:var(--muted)">Notez votre charge et vos répétitions : la fiche vous dit ensuite s’il faut monter ou garder la même charge. C’est ce carnet qui prouve les progrès avant que le miroir ne parle.</p>
+    <p style="margin-top:10px;font-size:13px;color:var(--muted)">Réglez charge et répétitions pour chaque série, puis touchez ✓ : le repos démarre et la fiche vous dit ensuite s’il faut monter ou garder la même charge. C’est ce carnet qui prouve les progrès avant que le miroir ne parle.</p>
   </div>
 
   <h2 class="sec">La séance plancher · 20 minutes</h2>
@@ -313,16 +324,97 @@ function parseReps(v){
   if(m){ var a = []; for(var i=0;i<Math.min(10,+m[1]);i++) a.push(+m[2]); return a; }
   return (v.match(/\d+/g) || []).map(Number);
 }
+// ---------- Séries : chaque ligne a sa charge et ses répétitions
+var STEP = {a4:1, a5:1, b2:1};
+function fmtN(n){ return String(Math.round(n*100)/100).replace(".", ","); }
+function entrySets(en){ // séries d’une séance enregistrée, ancien format compris
+  if(!en) return [];
+  if(Array.isArray(en.sets) && en.sets.length) return en.sets;
+  return parseReps(en.reps).map(function(n){ return {kg:en.kg || "", r:String(n)}; });
+}
+function lastOf(e){ return lastEntry(e.id) || (e.like ? lastEntry(e.like) : null); }
+function getSets(e){
+  var d = st.draft[e.id];
+  if(d && d.sets && d.sets.length) return d.sets;
+  var last = lastOf(e), prev = entrySets(last), lo = parseReps(e.reps)[0], out = [], n = +e.sets;
+  for(var i=0;i<n;i++){
+    var q = prev[Math.min(i, prev.length-1)];
+    out.push({kg: q ? q.kg : (last && last.kg) || "", r: q && e.s !== "P" ? q.r : String(lo), ok:false});
+  }
+  if(d && (d.kg || d.reps)){ // saisie commencée avec l’ancienne version
+    parseReps(d.reps).forEach(function(v, i){ out[i] = {kg:d.kg || "", r:String(v), ok:true}; });
+    out.forEach(function(x){ if(d.kg) x.kg = d.kg; });
+  }
+  return out;
+}
+function keepSets(e, sets){
+  st.draft[e.id] = {sets:sets}; st.cur = e.s;
+  st.checks[e.id] = sets.every(function(x){ return x.ok; }); saveSt();
+}
+function toEntry(e){
+  var l = getSets(e).filter(function(x){ return x.ok; }).map(function(x){ return {kg:x.kg, r:x.r}; });
+  if(!l.length) return null;
+  var top = l.reduce(function(m, x){ return (num(x.kg) || 0) > (num(m) || 0) ? x.kg : m; }, "");
+  return {kg:top, reps:l.map(function(x){ return x.r; }).join("/"), sets:l};
+}
+function sameKg(en){ var l = entrySets(en); return l.every(function(x){ return x.kg === l[0].kg; }); }
+function describe(e, en){
+  if(timed(e)) return en.reps ? en.reps + (/s/.test(en.reps) ? "" : " s") : "";
+  if(!sameKg(en)) return entrySets(en).map(function(x){ return (x.kg ? x.kg + " kg" : "sans charge") + " × " + x.r; }).join(" · ");
+  return [en.kg ? en.kg + " kg" : "", en.reps].filter(Boolean).join(" · ");
+}
+function setsHtml(e){
+  var t = timed(e), u = t ? "Durée" : "Répétitions";
+  var stp = function(f, i, v, lab, mode){
+    var a = ' data-id="' + e.id + '" data-i="' + i + '" data-f="' + f + '"', of = lab + ", série " + (i+1);
+    return '<div class="stp"><button class="dec"' + a + ' aria-label="Diminuer : ' + of + '">−</button><input type="text" inputmode="' + mode + '" autocomplete="off"' + a + ' aria-label="' + of + '" value="' + esc(v) + '" placeholder="–"><button class="inc"' + a + ' aria-label="Augmenter : ' + of + '">+</button></div>';
+  };
+  var sets = getSets(e), c = t ? " t" : "";
+  return '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>Charge (kg)</span>') + '<span>' + (t ? 'Durée (s)' : 'Répétitions') + '</span><span>Fait</span></div>' +
+    sets.map(function(x, i){
+      return '<div class="srow' + c + (x.ok ? ' ok' : '') + '"><b>' + (i+1) + '</b>' + (t ? '' : stp("kg", i, x.kg, "charge", "decimal")) + stp("r", i, x.r, u.toLowerCase(), "numeric") +
+        '<button class="sok" data-id="' + e.id + '" data-i="' + i + '" aria-pressed="' + !!x.ok + '" aria-label="Série ' + (i+1) + ' faite">✓</button></div>';
+    }).join("") +
+    '<div class="sedit"><button class="link addset" data-id="' + e.id + '">+ Ajouter une série</button>' + (sets.length > 1 ? '<button class="link delset" data-id="' + e.id + '">Retirer la dernière</button>' : '') + '</div>';
+}
+function drawSets(e){
+  document.getElementById("sets-" + e.id).innerHTML = setsHtml(e);
+  var b = document.querySelector('.done[data-id="' + e.id + '"]'); b.classList.toggle("on", !!st.checks[e.id]); b.setAttribute("aria-pressed", !!st.checks[e.id]);
+  updateVal(e.s);
+}
+function setValue(e, i, f, v){
+  var sets = getSets(e), was = sets[i][f], n = num(v);
+  v = n === null || n < 0 ? "" : fmtN(f === "r" ? Math.round(n) : n);
+  sets[i][f] = v;
+  // Les séries suivantes pas encore faites suivent, si elles avaient la même charge
+  if(f === "kg") for(var k=i+1;k<sets.length;k++){ if(!sets[k].ok && sets[k].kg === was) sets[k].kg = v; }
+  if(f === "r" && !num(v)) sets[i].ok = false;
+  keepSets(e, sets); drawSets(e);
+}
+function toggleSet(e, i){
+  var sets = getSets(e);
+  if(!sets[i].ok && !num(sets[i].r)){ toast(timed(e) ? "Indiquez d’abord la durée." : "Indiquez d’abord les répétitions."); return; }
+  sets[i].ok = !sets[i].ok; keepSets(e, sets); drawSets(e);
+  if(sets[i].ok) afterSet(e, i, sets[i]);
+}
+// Série faite : repos entre les séries, ou 90 s avant l’exercice suivant
+function afterSet(e, i, x){
+  if(!st.checks[e.id]){ startTimer(e.sec); toast("Série " + (i+1) + " : " + (timed(e) ? x.r + " s" : (x.kg ? x.kg + " kg × " : "") + x.r) + ". Repos."); return; }
+  var nx = nextEx(e.s);
+  if(nx.e){ startTimer(90); toast(e.name + " : terminé. Ensuite : " + nx.e.name + "."); document.getElementById("ex-" + nx.e.id).scrollIntoView({block:"start"}); }
+  else { stopTimer(); toast("Dernier exercice terminé. Il reste à valider la séance."); document.getElementById("val" + e.s).scrollIntoView({block:"center"}); }
+}
+
 function goal(e, last){
   if(!last) return null;
-  var was = [last.kg ? last.kg + " kg" : "", last.reps].filter(Boolean).join(" · ");
+  var was = describe(e, last), same = sameKg(last);
   if(e.s === "P") return {was:was, txt:"Restez confortable, sans chercher à battre ce chiffre.", up:false};
   var lim = parseReps(e.reps), lo = lim[0], hi = lim[lim.length-1], reps = parseReps(last.reps), u = timed(e) ? " s" : " répétitions";
   if(!reps.length) return {was:was, txt:"Notez aussi vos répétitions pour obtenir un objectif.", up:false};
   var min = Math.min.apply(null, reps);
-  if(reps.length >= +e.sets && min >= hi) return {was:was, up:true, txt:"Haut de la fourchette atteint : " + (UP[e.id] || "ajoutez 2,5 kg") + (timed(e) ? "." : ", puis repartez à " + lo + u + ".")};
-  if(!timed(e) && reps[0] < lo) return {was:was, up:false, txt:"Charge un peu lourde : baissez d’un cran pour tenir " + lo + u + "."};
-  return {was:was, up:false, txt:(timed(e) ? "" : "Même charge. ") + "Objectif : " + e.sets + " × " + hi + u + "."};
+  if(reps.length >= +e.sets && min >= hi) return {was:was, up:true, txt:"Haut de la fourchette atteint : " + (UP[e.id] || "ajoutez 2,5 kg" + (same ? "" : " à chaque série")) + (timed(e) ? "." : ", puis repartez à " + lo + u + ".")};
+  if(!timed(e) && same && reps[0] < lo) return {was:was, up:false, txt:"Charge un peu lourde : baissez d’un cran pour tenir " + lo + u + "."};
+  return {was:was, up:false, txt:(timed(e) ? "" : (same ? "Même charge. " : "Mêmes charges. ")) + "Objectif : " + e.sets + " × " + hi + u + "."};
 }
 
 // Chaque séance a un identifiant, pour fusionner deux sauvegardes sans doublon.
@@ -366,7 +458,7 @@ function inProgress(){
   var list = [st.cur, "A", "B", "P"];
   for(var i=0;i<list.length;i++){
     var type = list[i];
-    if(type && EX.some(function(e){ var d = st.draft[e.id]; return e.s === type && (st.checks[e.id] || (d && (d.kg || d.reps))); })) return type;
+    if(type && EX.some(function(e){ var d = st.draft[e.id]; return e.s === type && (st.checks[e.id] || (d && (d.kg || d.reps || (d.sets && d.sets.some(function(x){ return x.ok; }))))); })) return type;
   }
   return null;
 }
@@ -426,23 +518,20 @@ function renderLists(){
   ["A","B","P"].forEach(function(type){
     var host = document.getElementById("list"+type); host.innerHTML = "";
     EX.filter(function(e){ return e.s === type; }).forEach(function(e, i){
-      var d = st.draft[e.id] || {}; var last = lastEntry(e.id);
+      var last = lastOf(e);
       var art = document.createElement("article"); art.className = "ex"; art.id = "ex-" + e.id;
       var cues = ""; e.cues.forEach(function(c){ cues += "<li>" + c + "</li>"; });
-      if(!last && e.like) last = lastEntry(e.like);
-      var ph = timed(e) ? "ex : 40/40/35" : (e.s === "P" ? "ex : 10/10" : "ex : 10/10/9"), g = goal(e, last);
+      var g = goal(e, last);
       var open = st.fold[e.id] === undefined ? !last : !st.fold[e.id];
       art.innerHTML =
         '<div class="ex-head"><div class="ex-num">' + (i+1) + '</div><div><div class="ex-name">' + e.name + '</div><div class="ex-sub">' + e.sub + '</div></div>' +
-        '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + e.name + ' : marquer comme fait">✓</button></div>' +
+        '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + e.name + ' : tout marquer comme fait">✓</button></div>' +
         '<div class="ex-meta"><span>' + e.muscles + '</span><b>' + e.sets + ' × ' + e.reps + '</b><i>repos ' + e.rest + '</i></div>' +
         '<details class="how" data-id="' + e.id + '"' + (open ? ' open' : '') + '><summary>Voir le mouvement</summary>' +
         (e.img ? '<figure><img src="' + IMG[e.img] + '" alt="' + e.name + ' : illustration du mouvement"></figure>' : '') +
         '<div class="how-txt"><ul class="cues">' + cues + '</ul><div class="tip">' + e.tip + '</div></div></details>' +
         '<div class="ex-body">' + (g ? '<div class="goal' + (g.up ? ' up' : '') + '"><b>Dernière fois : ' + esc(g.was) + '</b>' + g.txt + '</div>' : '') +
-        '<div class="fields' + (timed(e) ? ' one' : '') + '"' + (g ? '' : ' style="margin-top:0"') + '>' +
-        (timed(e) ? '' : '<label>Charge (kg)<input id="kg-' + e.id + '" type="text" inputmode="decimal" autocomplete="off" data-f="kg" data-id="' + e.id + '" value="' + esc(d.kg) + '" placeholder="' + (last && last.kg ? esc(last.kg) : "ex : 40") + '"></label>') +
-        '<label>' + (timed(e) ? 'Durée par série (s)' : 'Répétitions') + '<input id="rp-' + e.id + '" type="text" autocomplete="off" data-f="reps" data-id="' + e.id + '" value="' + esc(d.reps) + '" placeholder="' + ph + '"></label></div>' +
+        '<div class="sets" id="sets-' + e.id + '"' + (g ? '' : ' style="margin-top:0"') + '>' + setsHtml(e) + '</div>' +
         '<div class="ex-foot">' + (timed(e) ? '<button class="rest hold" data-id="' + e.id + '">▶ Lancer la série</button>' : '') + '<button class="rest" data-s="' + e.sec + '">Repos ' + e.rest + '</button></div></div>';
       host.appendChild(art);
     });
@@ -452,7 +541,7 @@ function renderLists(){
 
 function updateVal(type){
   var list = EX.filter(function(e){ return e.s === type; });
-  var done = list.filter(function(e){ return st.checks[e.id]; }).length;
+  var done = list.filter(function(e){ return toEntry(e); }).length;
   var b = document.getElementById("val"+type); if(!b) return;
   b.disabled = !done;
   var name = LBL[type].charAt(0).toLowerCase() + LBL[type].slice(1);
@@ -461,18 +550,17 @@ function updateVal(type){
 
 function validate(type){
   var list = EX.filter(function(e){ return e.s === type; });
-  var done = list.filter(function(e){ return st.checks[e.id]; }).length;
+  var done = list.filter(function(e){ return toEntry(e); }).length;
   if(!done) return;
   if(done < list.length && !confirm("Séance incomplète : " + done + " exercice" + (done>1?"s":"") + " sur " + list.length + ". Valider quand même ?")) return;
   var entries = {};
   EX.filter(function(e){ return e.s === type; }).forEach(function(e){
-    var v = st.draft[e.id];
-    if(v && (v.kg || v.reps)) entries[e.id] = {kg: v.kg || "", reps: v.reps || ""};
+    var v = toEntry(e); if(v) entries[e.id] = v;
   });
   st.dirty++; st.later = false;
   st.history.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,8), at: Date.now(), date: todayISO(), type: type, entries: entries, done: done, total: list.length});
   if(!st.start) st.start = todayISO();
-  EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; st.draft[e.id] = {kg:"", reps:""}; } });
+  EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; delete st.draft[e.id]; } });
   saveSt(); renderAll();
   var w = weekSessions().length;
   stopTimer(); go("accueil");
@@ -494,7 +582,7 @@ function renderSuivi(){
   var out = "";
   for(var j = st.history.length-1; j >= 0; j--){
     var it = st.history[j], lines = "";
-    for(var k in it.entries){ var ex = exById(k), en = it.entries[k]; if(ex){ lines += "<div>" + ex.name + " : " + esc([en.kg ? en.kg + " kg" : "", en.reps ? en.reps + (timed(ex) && !/s/.test(en.reps) ? " s" : "") : ""].filter(Boolean).join(" · ")) + "</div>"; } }
+    for(var k in it.entries){ var ex = exById(k), en = it.entries[k]; if(ex){ lines += "<div>" + ex.name + " : " + esc(describe(ex, en)) + "</div>"; } }
     out += '<div class="hitem"><div class="hbadge">' + it.type + '</div><div><div class="d">' + frDate(it.date) + ' — ' + LBL[it.type] + (it.done < it.total ? ' (' + it.done + '/' + it.total + ')' : '') + '</div>' + (lines ? '<div class="l">' + lines + '</div>' : '') + '</div><button class="del" data-i="' + j + '" aria-label="Supprimer la séance du ' + frDate(it.date) + '">×</button></div>';
   }
   h.innerHTML = out;
@@ -510,7 +598,7 @@ function renderChart(){
   if(!av.some(function(e){ return e.id === chartId; })) chartId = av[0].id;
   pick.innerHTML = av.map(function(e){ return '<option value="' + e.id + '"' + (e.id === chartId ? ' selected' : '') + '>' + e.name + '</option>'; }).join("");
   var e = exById(chartId), u = timed(e) ? " s" : " kg";
-  pts = st.history.filter(function(h){ return val(e, h) !== null; }).map(function(h){ return {d:h.date, v:val(e, h), r:timed(e) ? "" : h.entries[e.id].reps}; });
+  pts = st.history.filter(function(h){ return val(e, h) !== null; }).map(function(h){ return {d:h.date, v:val(e, h), r:timed(e) ? "" : sameKg(h.entries[e.id]) ? h.entries[e.id].reps : describe(e, h.entries[e.id])}; });
   var W = 340, H = 180, L = 40, R = 26, T = 34, B = 26;
   var vs = pts.map(function(p){ return p.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
   var rough = Math.max(hi - lo, 2) / 3, mag = Math.pow(10, Math.floor(Math.log(rough)/Math.LN10));
@@ -590,7 +678,7 @@ function importData(file){
     var s = null; try{ s = JSON.parse(fr.result); }catch(e){}
     if(!s || !Array.isArray(s.history) || !s.history.every(function(h){ return h && okDate(h.date) && LBL.hasOwnProperty(h.type); })){ toast("Ce fichier n’est pas une sauvegarde valide."); return; }
     var inc = giveIds(s.history.map(function(h){
-      var en = {}; EX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v) en[e.id] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; });
+      var en = {}; EX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v){ en[e.id] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; if(Array.isArray(v.sets)) en[e.id].sets = v.sets.filter(Boolean).map(function(x){ return {kg:String(x.kg || ""), r:String(x.r || "")}; }); } });
       var o = {date:h.date, type:h.type, entries:en}; if(+h.total){ o.done = +h.done || 0; o.total = +h.total; }
       if(typeof h.id === "string" && h.id) o.id = h.id; if(+h.at) o.at = +h.at; return o;
     }));
@@ -615,9 +703,22 @@ document.addEventListener("click", function(ev){
   if(!t) return;
   if(t.getAttribute("data-view")){ go(t.getAttribute("data-view")); return; }
   if(t.classList.contains("done")){
-    var id = t.getAttribute("data-id"); st.checks[id] = !st.checks[id]; st.cur = exById(id).s; saveSt(); t.classList.toggle("on", !!st.checks[id]); t.setAttribute("aria-pressed", !!st.checks[id]);
-    var type = id.charAt(0).toUpperCase(); updateVal(type); return;
+    var e = exById(t.getAttribute("data-id")), on = !st.checks[e.id], sets = getSets(e), miss = on && sets.some(function(x){ return !num(x.r); });
+    if(miss){ toast("Complétez d’abord chaque série."); return; }
+    sets.forEach(function(x){ x.ok = on; }); keepSets(e, sets); drawSets(e);
+    if(on) toast(e.name + " : " + plur(sets.length, "série enregistrée") + " comme affiché.");
+    return;
   }
+  if(t.classList.contains("dec") || t.classList.contains("inc")){
+    var se = exById(t.getAttribute("data-id")), si = +t.getAttribute("data-i"), sf = t.getAttribute("data-f"), dir = t.classList.contains("inc") ? 1 : -1;
+    var stepBy = sf === "kg" ? (STEP[se.id] || 2.5) : (timed(se) ? 5 : 1);
+    setValue(se, si, sf, Math.max(0, (num(getSets(se)[si][sf]) || 0) + dir*stepBy));
+    var again = document.querySelector("#sets-" + se.id + " ." + (dir > 0 ? "inc" : "dec") + '[data-i="' + si + '"][data-f="' + sf + '"]'); if(again) again.focus({preventScroll:true});
+    return;
+  }
+  if(t.classList.contains("sok")){ toggleSet(exById(t.getAttribute("data-id")), +t.getAttribute("data-i")); return; }
+  if(t.classList.contains("addset")){ var ae = exById(t.getAttribute("data-id")), al = getSets(ae), z = al[al.length-1]; al.push({kg:z.kg, r:z.r, ok:false}); keepSets(ae, al); drawSets(ae); return; }
+  if(t.classList.contains("delset")){ var de = exById(t.getAttribute("data-id")), dl = getSets(de); dl.pop(); keepSets(de, dl); drawSets(de); return; }
   if(t.classList.contains("hold")){ startHold(t.getAttribute("data-id")); return; }
   if(t.classList.contains("rest")){ startTimer(parseInt(t.getAttribute("data-s"),10)); return; }
   if(t.id === "valA"){ validate("A"); return; }
@@ -642,13 +743,16 @@ document.addEventListener("click", function(ev){
   st.fold[sm.parentNode.getAttribute("data-id")] = sm.parentNode.open; saveSt();
 });
 
-document.addEventListener("input", function(ev){
-  var tg = ev.target; if(!tg.hasAttribute) return;
-  var f = tg.getAttribute("data-f"); if(!f) return;
-  var id = tg.getAttribute("data-id");
-  st.draft[id] = st.draft[id] || {kg:"", reps:""};
-  st.draft[id][f] = tg.value; st.cur = exById(id).s;
-  saveSt();
+document.addEventListener("focusin", function(ev){ if(ev.target.matches && ev.target.matches(".stp input")) ev.target.select(); });
+document.addEventListener("change", function(ev){
+  var tg = ev.target; if(!tg.matches || !tg.matches(".stp input")) return;
+  // Laisse d’abord passer l’appui qui a fait quitter le champ
+  var e = exById(tg.getAttribute("data-id")), i = +tg.getAttribute("data-i"), f = tg.getAttribute("data-f"), sets = getSets(e), was = sets[i][f], n = num(tg.value);
+  var v = n === null || n < 0 ? "" : fmtN(f === "r" ? Math.round(n) : n);
+  sets[i][f] = v; tg.value = v;
+  if(f === "kg") for(var k=i+1;k<sets.length;k++){ if(!sets[k].ok && sets[k].kg === was){ sets[k].kg = v; document.querySelector("#sets-" + e.id + ' input[data-i="' + k + '"][data-f="kg"]').value = v; } }
+  if(f === "r" && !num(v) && sets[i].ok){ sets[i].ok = false; tg.closest(".srow").classList.remove("ok"); }
+  keepSets(e, sets); updateVal(e.s);
 });
 
 var timerI = null, timerEnd = 0, audio = null, lock = null, hold = null;
@@ -692,14 +796,9 @@ function tickHold(){
 function endHold(){
   var h = hold, e = exById(h.id), n = Math.floor((Date.now() - h.t0)/1000);
   stopTimer(); if(n < 1) return;
-  var d = st.draft[h.id] = st.draft[h.id] || {kg:"", reps:""}, sets = parseReps(d.reps).concat(n);
-  d.reps = sets.join("/"); st.cur = e.s; document.getElementById("rp-" + h.id).value = d.reps;
-  if(sets.length >= +e.sets){
-    st.checks[h.id] = true;
-    var b = document.querySelector('.done[data-id="' + h.id + '"]'); b.classList.add("on"); b.setAttribute("aria-pressed", "true"); updateVal(e.s);
-    toast(e.name + " terminée : " + d.reps + " s.");
-  } else { startTimer(e.sec); toast("Série " + sets.length + " : " + n + " s. Repos."); }
-  saveSt();
+  var sets = getSets(e), i = 0; while(i < sets.length && sets[i].ok) i++;
+  if(i === sets.length) sets.push({kg:"", r:"", ok:false});
+  sets[i].r = String(n); sets[i].ok = true; keepSets(e, sets); drawSets(e); afterSet(e, i, sets[i]);
 }
 function beep(times){
   if(navigator.vibrate) navigator.vibrate(times === 1 ? 150 : [200,100,200]);
