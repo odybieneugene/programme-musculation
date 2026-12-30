@@ -147,6 +147,18 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 #timer{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:12px;background:var(--acc);color:#1a0b06;border-radius:99px;padding:10px 12px 10px 20px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:18px}
 #timer.on{display:flex}
 #timer button{min-height:34px;white-space:nowrap;border:none;background:#1a0b06;color:#ffd9cd;border-radius:99px;padding:6px 12px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+#timer .tl,#timer .tn,#timer .tk,#timerMini{display:none}
+#timer.big{inset:0;transform:none;z-index:70;flex-wrap:wrap;align-content:center;justify-content:center;gap:14px;border-radius:0;box-shadow:none;background:#000;color:var(--txt);padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+#timer.big>span{flex:0 0 100%}
+#timer.big .tl{display:block;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+#timer.big #timerSec{font-size:min(34vw,200px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#timer.big #timerSec.long{font-size:min(17vw,110px)}
+#timer.big .tn{display:block;font-size:18px;font-weight:600;color:#d6dae2;margin-bottom:18px;min-height:52px}
+#timer.big .tk{display:block;font-size:12.5px;font-weight:600;color:var(--muted);min-height:18px;margin-top:10px}
+#timer.big button{background:#212631;color:var(--txt);font-size:16px;padding:15px 24px;min-height:52px}
+#timer.big #timerStop{background:var(--acc);color:#1a0b06}
+#timer.big #timerMini{display:block}
+body.rest-big #toast{display:none}
 #toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(20px);z-index:60;background:#e9e7e0;color:#14171c;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;max-width:88%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(13,15,19,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
@@ -273,7 +285,7 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
   <button data-view="suivi"><span class="ic">▤</span>Suivi</button>
 </div></nav>
 
-<div id="timer"><span id="timerSec">90 s</span><button id="timerAdd">+15 s</button><button id="timerStop">Stop</button></div>
+<div id="timer"><span class="tl" id="timerLbl">Repos</span><span id="timerSec">90 s</span><span class="tn" id="timerNext"></span><button id="timerAdd">+15 s</button><button id="timerStop">Stop</button><button id="timerMini">Réduire</button><span class="tk" id="timerKeep"></span></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -746,7 +758,7 @@ document.addEventListener("click", function(ev){
     var e = exById(t.getAttribute("data-id")), on = !st.checks[e.id], sets = getSets(e), miss = on && sets.some(function(x){ return !num(x.r); });
     if(miss){ toast("Complétez d’abord chaque série."); return; }
     sets.forEach(function(x){ x.ok = on; }); keepSets(e, sets); drawSets(e);
-    if(on) toast(e.name + " : " + plur(sets.length, "série enregistrée") + " comme affiché.");
+    if(on) afterSet(e, sets.length-1, sets[sets.length-1]);
     return;
   }
   if(t.classList.contains("dec") || t.classList.contains("inc")){
@@ -783,6 +795,19 @@ document.addEventListener("click", function(ev){
   st.fold[sm.parentNode.getAttribute("data-id")] = sm.parentNode.open; saveSt();
 });
 
+// « OK » ou « Entrée » du clavier dans le champ répétitions : la série est faite, le repos démarre.
+// Sur iPhone, OK ferme juste le clavier : on le reconnaît car le champ se ferme sans appui sur la page.
+var touchAt = 0;
+["touchstart","touchmove","touchend","pointerdown"].forEach(function(n){ document.addEventListener(n, function(){ touchAt = Date.now(); }, {passive:true, capture:true}); });
+document.addEventListener("keydown", function(ev){ if(ev.key === "Enter" && ev.target.matches && ev.target.matches(".stp input")){ ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener("focusout", function(ev){
+  var tg = ev.target; if(!tg.matches || !tg.matches('.stp input[data-f="r"]') || !tg.isConnected) return;
+  var id = tg.getAttribute("data-id"), i = +tg.getAttribute("data-i");
+  setTimeout(function(){
+    if(Date.now() - touchAt < 400 || document.hidden || !document.hasFocus() || (document.activeElement && document.activeElement !== document.body)) return;
+    var x = getSets(exById(id))[i]; if(x && !x.ok && num(x.r)) toggleSet(exById(id), i);
+  }, 50);
+});
 document.addEventListener("focusin", function(ev){ if(ev.target.matches && ev.target.matches(".stp input")) ev.target.select(); });
 document.addEventListener("change", function(ev){
   var tg = ev.target; if(!tg.matches || !tg.matches(".stp input")) return;
@@ -805,19 +830,42 @@ function startTimer(sec){
 function unlockAudio(){
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if(audio.state !== "running") audio.resume(); }catch(e){}
 }
+// Grand écran de repos, ou petite pastille si l’utilisateur l’a réduit
+function sizeTimer(big){
+  document.getElementById("timer").classList.toggle("big", big); document.body.classList.toggle("rest-big", big);
+}
+function nextInfo(){
+  var x = st.cur && inProgress() ? nextEx(st.cur) : null; if(!x) return "";
+  if(!x.e) return "Il reste à valider la séance";
+  var l = getSets(x.e), i = 0; while(i < l.length-1 && l[i].ok) i++;
+  return "Ensuite : " + x.e.name + ", série " + (i+1) + (timed(x.e) ? "" : " (" + (l[i].kg ? l[i].kg + " kg × " : "") + l[i].r + ")");
+}
 function runTimer(){
   document.getElementById("timerAdd").style.display = hold ? "none" : "";
+  document.getElementById("timerLbl").textContent = hold ? exById(hold.id).name : "Repos";
+  document.getElementById("timerNext").textContent = hold ? "Objectif : " + hold.lo + " à " + hold.hi + " s" : nextInfo();
+  sizeTimer(!st.mini);
   document.getElementById("timer").classList.add("on");
   if(timerI) clearInterval(timerI); timerI = setInterval(tick, 250); tick(); keepAwake();
 }
+// Empêche l’écran de s’éteindre tant que le chrono tourne
+var asking = false;
+function showAwake(){ document.getElementById("timerKeep").textContent = lock ? "L’écran reste allumé pendant le chrono" : ""; }
 function keepAwake(){
-  if(!navigator.wakeLock || lock) return;
-  navigator.wakeLock.request("screen").then(function(l){ if(!timerI){ l.release(); return; } lock = l; l.addEventListener("release", function(){ if(lock === l) lock = null; }); }).catch(function(){});
+  if(!navigator.wakeLock || lock || asking) return;
+  asking = true;
+  navigator.wakeLock.request("screen").then(function(l){
+    asking = false;
+    if(!timerI){ l.release(); return; }
+    lock = l; showAwake();
+    l.addEventListener("release", function(){ if(lock === l){ lock = null; showAwake(); } });
+  }).catch(function(){ asking = false; });
 }
 function stopTimer(){
   hold = null;
-  if(timerI) clearInterval(timerI); timerI = null; document.getElementById("timer").classList.remove("on");
-  if(lock){ lock.release(); lock = null; }
+  if(timerI) clearInterval(timerI); timerI = null; document.getElementById("timer").classList.remove("on"); sizeTimer(false);
+  if(lock){ var l = lock; lock = null; l.release(); }
+  showAwake();
 }
 // Chrono de gainage : 5 s pour se placer, puis le temps monte jusqu’à Stop
 function startHold(id){
@@ -829,6 +877,7 @@ function tickHold(){
   var n = Math.floor((Date.now() - hold.t0)/1000), was = hold.prev, cross = function(x){ return was < x && n >= x; };
   hold.prev = n;
   document.getElementById("timerSec").textContent = n < 0 ? "Prêt… " + (-n) : Math.floor(n/60) + ":" + ("0"+n%60).slice(-2);
+  document.getElementById("timerSec").classList.toggle("long", n < 0);
   if(cross(0)) beep(1);
   if(cross(hold.lo)){ beep(2); toast(hold.lo + " s : minimum atteint, tenez si vous pouvez."); }
   if(cross(hold.hi)){ beep(3); toast(hold.hi + " s : objectif atteint !"); }
@@ -854,16 +903,20 @@ function tick(){
   if(!timerI) return;
   if(hold){ tickHold(); return; }
   var left = Math.max(0, Math.ceil((timerEnd - Date.now())/1000));
+  document.getElementById("timerSec").classList.remove("long");
   document.getElementById("timerSec").textContent = Math.floor(left/60) + ":" + ("0"+left%60).slice(-2);
   if(left <= 0){ stopTimer(); beep(); toast("Repos terminé. Série suivante."); }
 }
 document.getElementById("timerStop").addEventListener("click", function(){ if(hold) endHold(); else stopTimer(); });
+document.getElementById("timerMini").addEventListener("click", function(){ st.mini = true; saveSt(); sizeTimer(false); });
+document.getElementById("timerSec").addEventListener("click", function(){ if(timerI && st.mini){ st.mini = false; saveSt(); sizeTimer(true); } });
 document.getElementById("timerAdd").addEventListener("click", function(){ timerEnd += 15000; tick(); });
 // App restée ouverte en arrière-plan : on refait le point si le jour a changé
 var seenDay = todayISO();
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && !timerI && todayISO() !== seenDay){ seenDay = todayISO(); renderAll(); openApp(); } });
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && timerI){ tick(); if(timerI) keepAwake(); } });
 
+document.addEventListener("touchend", unlockAudio, {passive:true});
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function(){});
 
 // Le navigateur ne doit pas rétablir l’ancienne position par-dessus la reprise
