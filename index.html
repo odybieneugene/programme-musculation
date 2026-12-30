@@ -864,7 +864,7 @@ function renderSuivi(){
   var wk = {}; st.history.forEach(function(h){ var d = new Date(h.date+"T00:00:00"); var k = new Date(d); var kk = (d.getDay()+6)%7; k.setDate(d.getDate()-kk); wk[iso(k)] = 1; });
   document.getElementById("stWeeks").textContent = Object.keys(wk).length;
   var s = weekSessions().length, dots = "";
-  for(var i=0;i<Math.max(3,s);i++){ dots += '<span class="chip" style="'+(i<s?'border-color:#2c6b53;color:#9ff0cd':'')+'">'+(i<s?'✓ séance '+(i+1):'séance '+(i+1))+'</span>'; }
+  for(var i=0;i<Math.max(targetDays(),s);i++){ dots += '<span class="chip" style="'+(i<s?'border-color:#2c6b53;color:#9ff0cd':'')+'">'+(i<s?'✓ séance '+(i+1):'séance '+(i+1))+'</span>'; }
   document.getElementById("weekDots").innerHTML = dots;
   var wct = targetDays(), who = st.profile ? st.profile.name : ""; var msg = s >= wct ? "Semaine tenue" + (who ? ", " + who : "") + " : " + wct + " séances ou plus. C’est exactement ça, la régularité." : (s === wct-1 ? (who ? who + ", il" : "Il") + " en manque " + (wct-s) + " sur " + wct + " : la prochaine ne s’annule pas." : (s > 0 ? (who ? "Bien joué " + who + " : " : "") + s + " séance" + (s>1?"s":"") + " sur " + wct + ". Il reste " + (wct-s) + " créneau" + (wct-s>1?"x":"") + " cette semaine." : (st.start ? (who ? who + ", aucune" : "Aucune") + " séance cette semaine pour l’instant." : "Démarrez le programme depuis l’accueil.")));
   document.getElementById("weekMsg").textContent = msg;
