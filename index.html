@@ -946,7 +946,7 @@ function renderHome(){
   var cur = inProgress(), B = 'style="padding:11px 16px;font-size:14px"', act;
   if(cur){ var x = nextEx(cur); act = '<button class="btn" id="resumeBtn" ' + B + '>Reprendre la ' + LBL[cur].charAt(0).toLowerCase() + LBL[cur].slice(1) + (x.e ? ' · exercice ' + (x.i+1) + '/' + x.n : ' · à valider') + '</button>'; }
   else if(n > 12) act = '<button class="btn" id="againBtn" ' + B + '>Relancer 12 semaines</button>';
-  else if(doneToday()) act = '<button class="btn ghost" data-view="' + t + '" ' + B + '>Séance ' + t + '</button>';
+  else if(doneToday()) act = '<button class="btn" data-view="' + t + '" ' + B + '>Passer à la séance ' + t + '</button>';
   else act = '<button class="btn" data-view="' + t + '" ' + B + '>Démarrer la séance ' + t + '</button>';
   ch.innerHTML = dots + act;
   var ab = document.getElementById("againBtn"); if(ab) ab.onclick = function(){ st.start = todayISO(); st.cycle = Date.now(); saveSt(); renderAll(); toast("Nouveau cycle lancé. Votre historique est conservé."); };
