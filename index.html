@@ -55,6 +55,7 @@ h2.sec{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--
 .mini b{color:var(--muted);font-weight:600;font-size:13px}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px}
 .ex{scroll-margin-top:calc(72px + env(safe-area-inset-top))}
+#sA,#sB{scroll-margin-top:calc(72px + env(safe-area-inset-top))}
 .prog{position:sticky;top:0;z-index:25;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;background:rgba(13,15,19,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .prog h2{margin:0;font-size:15px;font-weight:800}
@@ -113,6 +114,21 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 6px}
 .acts .btn{font-size:13px;padding:11px 14px}
 .sets{margin-top:14px}
+.xt{border-style:dashed}
+.xt .ex-head{cursor:pointer;padding-bottom:14px}
+.xt .mins{margin-left:auto;flex:none;font-size:12.5px;font-weight:700;color:var(--muted)}
+.xt.alldone .mins{color:var(--ok)}
+.xt .chev{display:block;margin-left:0}
+.xt .xbody{padding:0 14px 8px}
+.xt.shut .xbody{display:none}
+.xrow{display:grid;grid-template-columns:1fr auto 40px;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.xrow b{display:block;font-size:14.5px}
+.xrow span{display:block;font-size:13px;color:#c0c7d3;margin-top:2px}
+.xrow .rest{white-space:nowrap;min-height:42px}
+.xrow.ok .sok{background:var(--ok);border-color:var(--ok);color:#06251a}
+.xbody .note{text-align:left;margin:4px 0 8px}
+.ramp{font-size:13px;color:#d6dae2;background:#10131a;border:1px dashed #3a4150;border-radius:12px;padding:9px 12px;margin-bottom:12px}
+.ramp b{color:var(--acc2)}
 .srow{display:grid;grid-template-columns:14px 1.2fr 1fr 40px;gap:6px;align-items:center;padding:5px 0}
 .srow.h{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);text-align:center;padding:0}
 .srow.t{grid-template-columns:14px 1fr 40px}
@@ -246,20 +262,25 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
 
 <section class="view sess" id="view-A">
   <div class="prog" id="progA"><div class="row"><h2>Séance A · full body</h2><span></span></div><div class="bar" role="progressbar" aria-label="Exercices terminés" aria-valuemin="0"><i></i></div></div>
+  <div id="wA"></div>
   <div id="listA"></div>
+  <div id="sA"></div>
   <div class="validate"><button class="btn full" id="valA" disabled>Valider la séance A</button></div>
   <p class="note">Machine prise ou manque de temps ? Vous pouvez valider une séance incomplète.</p>
 </section>
 
 <section class="view sess" id="view-B">
   <div class="prog" id="progB"><div class="row"><h2>Séance B · full body</h2><span></span></div><div class="bar" role="progressbar" aria-label="Exercices terminés" aria-valuemin="0"><i></i></div></div>
+  <div id="wB"></div>
   <div id="listB"></div>
+  <div id="sB"></div>
   <div class="validate"><button class="btn full" id="valB" disabled>Valider la séance B</button></div>
   <p class="note">Machine prise ou manque de temps ? Vous pouvez valider une séance incomplète.</p>
 </section>
 
 <section class="view sess" id="view-P">
   <div class="prog" id="progP"><div class="row"><h2>Séance plancher · 20 minutes</h2><span></span></div><div class="bar" role="progressbar" aria-label="Exercices terminés" aria-valuemin="0"><i></i></div></div>
+  <div id="wP"></div>
   <div id="listP"></div>
   <div class="validate"><button class="btn full" id="valP" disabled>Valider la séance plancher</button></div>
   <p class="note">Elle compte dans vos 3 séances de la semaine, sans changer l’alternance A / B.</p>
@@ -370,6 +391,53 @@ function parseReps(v){
   if(m){ var a = []; for(var i=0;i<Math.min(10,+m[1]);i++) a.push(+m[2]); return a; }
   return (v.match(/\d+/g) || []).map(Number);
 }
+// ---------- Échauffement et étirements (hors progression)
+var MOB = {n:"Mobilité", d:"Cercles de bras, rotations de hanches, puis 10 squats sans poids.", s:120};
+var QUAD = {n:"Cuisses (avant)", d:"Debout, en vous tenant : talon vers la fesse, genoux serrés.", s:60, sides:1};
+var ISCH = {n:"Ischio-jambiers", d:"Talon posé devant vous, jambe presque tendue, penchez le buste dos droit.", s:60, sides:1};
+var XTRA = {
+  wA:[{n:"Cardio facile", d:"Tapis en marche rapide, vélo ou rameur. Vous devez pouvoir parler.", s:300}, MOB],
+  wB:[{n:"Cardio facile", d:"Tapis en marche rapide, vélo ou rameur. Vous devez pouvoir parler.", s:300}, MOB],
+  wP:[{n:"Cardio facile", d:"Tapis en marche rapide ou vélo, juste pour vous mettre en route.", s:180}],
+  sA:[QUAD, ISCH, {n:"Pectoraux", d:"Avant-bras contre un mur, coude à hauteur d’épaule, tournez le buste.", s:60, sides:1}, {n:"Dos", d:"Mains sur un appui, reculez les hanches et laissez descendre la poitrine.", s:30}],
+  sB:[QUAD, ISCH, {n:"Fessiers", d:"Assis, cheville sur le genou opposé, penchez-vous en avant dos droit.", s:60, sides:1}, {n:"Épaules", d:"Bras tendu devant la poitrine, ramenez-le vers vous avec l’autre main.", s:60, sides:1}]
+};
+function xState(k){ // valable pour la journée
+  st.extra = st.extra || {};
+  if(!st.extra[k] || st.extra[k].day !== todayISO()) st.extra[k] = {day:todayISO(), ok:{}};
+  return st.extra[k];
+}
+function xAll(k){ var x = xState(k); return XTRA[k].every(function(_, i){ return x.ok[i]; }); }
+function xOpen(k){
+  var x = xState(k); if(x.open !== undefined) return x.open;
+  return k.charAt(0) === "w" && !xAll(k) && !EX.some(function(e){ return e.s === k.charAt(1) && toEntry(e); });
+}
+function drawExtra(k){
+  var host = document.getElementById(k); if(!host) return;
+  var x = xState(k), warm = k.charAt(0) === "w", open = xOpen(k), all = xAll(k), sec = XTRA[k].reduce(function(a, i){ return a + i.s; }, 0);
+  host.innerHTML = '<article class="ex xt' + (open ? '' : ' shut') + (all ? ' alldone' : '') + '"><div class="ex-head" data-x="' + k + '"><div><div class="ex-name">' + (warm ? 'Échauffement' : 'Étirements') + '</div><div class="ex-sub">' + (warm ? 'À faire avant de charger' : 'Facultatif, après la séance') + '</div></div>' +
+    '<span class="mins">' + (all ? '✓ Fait' : Math.round(sec/60) + ' min') + '</span><button class="chev" aria-expanded="' + open + '" aria-label="' + (open ? 'Replier' : 'Déplier') + '">' + (open ? '▲' : '▼') + '</button></div><div class="xbody">' +
+    XTRA[k].map(function(it, i){
+      var lab = it.sides ? "2 × " + it.s/2 + " s" : it.s < 60 ? it.s + " s" : it.s/60 + " min";
+      return '<div class="xrow' + (x.ok[i] ? ' ok' : '') + '"><div><b>' + it.n + '</b><span>' + it.d + '</span></div><button class="rest xgo" data-x="' + k + '" data-i="' + i + '" aria-label="Lancer : ' + it.n + ', ' + lab + '">▶ ' + lab + '</button><button class="sok xok" data-x="' + k + '" data-i="' + i + '" aria-pressed="' + !!x.ok[i] + '" aria-label="' + it.n + ' : fait">✓</button></div>';
+    }).join("") + (warm ? '' : '<p class="note">Étirez sans douleur ni à-coups, en respirant lentement.</p>') + '</div></article>';
+}
+function xMark(k, i, on){
+  var x = xState(k); x.ok[i] = on;
+  if(xAll(k)) x.open = false; else if(!on) x.open = true;
+  saveSt(); drawExtra(k);
+}
+// Séries légères avant les gros exercices : environ 50 % puis 75 % de la charge
+function rampText(e){
+  var kg = num(getSets(e)[0].kg), f = function(p){ return fmtN(Math.max(2.5, Math.floor(kg*p/2.5)*2.5)); };
+  if(!kg || kg < 10) return "Séries légères d’abord : <b>10 répétitions</b> à la moitié de votre charge, puis <b>5</b> aux trois quarts.";
+  return "Séries légères d’abord : <b>" + f(.5) + " kg × 10</b>, puis <b>" + f(.75) + " kg × 5</b>." + (e.id !== "a1" && kg > 20 && kg*.5 < 20 ? " À la barre, commencez à vide (20 kg)." : "");
+}
+function rampHtml(e){
+  if(["a1","a2","b1"].indexOf(e.id) < 0 || getSets(e).some(function(x){ return x.ok; })) return "";
+  return '<div class="ramp" id="ramp-' + e.id + '">' + rampText(e) + '</div>';
+}
+
 // ---------- Séries : chaque ligne a sa charge et ses répétitions
 var STEP = {a4:1, a5:1, b2:1};
 function fmtN(n){ return String(Math.round(n*100)/100).replace(".", ","); }
@@ -419,7 +487,7 @@ function setsHtml(e){
     return '<div class="stp"><button class="dec"' + a + ' aria-label="Diminuer : ' + of + '">−</button><input type="text" inputmode="' + mode + '" autocomplete="off"' + a + ' aria-label="' + of + '" value="' + esc(v) + '" placeholder="–"><button class="inc"' + a + ' aria-label="Augmenter : ' + of + '">+</button></div>';
   };
   var sets = getSets(e), c = t ? " t" : "";
-  return '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>Charge (kg)</span>') + '<span>' + (t ? 'Durée (s)' : 'Répétitions') + '</span><span>Fait</span></div>' +
+  return rampHtml(e) + '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>Charge (kg)</span>') + '<span>' + (t ? 'Durée (s)' : 'Répétitions') + '</span><span>Fait</span></div>' +
     sets.map(function(x, i){
       return '<div class="srow' + c + (x.ok ? ' ok' : '') + '"><b>' + (i+1) + '</b>' + (t ? '' : stp("kg", i, x.kg, "charge", "decimal")) + stp("r", i, x.r, u.toLowerCase(), "numeric") +
         '<button class="sok" data-id="' + e.id + '" data-i="' + i + '" aria-pressed="' + !!x.ok + '" aria-label="Série ' + (i+1) + ' faite">✓</button></div>';
@@ -458,7 +526,10 @@ function afterSet(e, i, x){
   if(!st.checks[e.id]){ startTimer(e.sec); toast("Série " + (i+1) + " : " + (timed(e) ? x.r + " s" : (x.kg ? x.kg + " kg × " : "") + x.r) + ". Repos."); return; }
   var nx = nextEx(e.s);
   if(nx.e){ startTimer(90); toast(e.name + " : terminé. Ensuite : " + nx.e.name + "."); document.getElementById("ex-" + nx.e.id).scrollIntoView({block:"start"}); }
-  else { stopTimer(); toast("Dernier exercice terminé. Il reste à valider la séance."); document.getElementById("val" + e.s).scrollIntoView({block:"center"}); }
+  else { stopTimer(); var sk = "s" + e.s, sh = document.getElementById(sk);
+    if(sh && !xAll(sk)){ xState(sk).open = true; saveSt(); drawExtra(sk); toast("Dernier exercice terminé. Étirez-vous si vous voulez, puis validez."); sh.scrollIntoView({block:"start"}); }
+    else { toast("Dernier exercice terminé. Il reste à valider la séance."); document.getElementById("val" + e.s).scrollIntoView({block:"center"}); }
+  }
 }
 
 function goal(e, last){
@@ -592,7 +663,7 @@ function renderLists(){
         '<div class="ex-foot">' + (timed(e) ? '<button class="rest hold" data-id="' + e.id + '">▶ Lancer la série</button>' : '') + '<button class="rest" data-s="' + e.sec + '">Repos ' + e.rest + '</button></div></div>';
       host.appendChild(art); foldEx(e);
     });
-    updateVal(type);
+    updateVal(type); drawExtra("w" + type); drawExtra("s" + type);
   });
 }
 
@@ -621,6 +692,7 @@ function validate(type){
   st.dirty++; st.later = false;
   st.history.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,8), at: Date.now(), date: todayISO(), type: type, entries: entries, done: done, total: list.length});
   if(!st.start) st.start = todayISO();
+  if(st.extra){ delete st.extra["w"+type]; delete st.extra["s"+type]; }
   EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; delete st.draft[e.id]; delete st.show[e.id]; } });
   saveSt(); renderAll();
   var w = weekSessions().length;
@@ -767,7 +839,11 @@ document.addEventListener("click", function(ev){
     if(st.show[fe.id]) delete st.show[fe.id]; else st.show[fe.id] = 1;
     saveSt(); foldEx(fe); return;
   }
+  var xh = ev.target.closest ? ev.target.closest(".xt .ex-head") : null;
+  if(xh){ var xk = xh.getAttribute("data-x"); xState(xk).open = !xOpen(xk); saveSt(); drawExtra(xk); return; }
   if(!t) return;
+  if(t.classList.contains("xgo")){ startTask(t.getAttribute("data-x"), +t.getAttribute("data-i")); return; }
+  if(t.classList.contains("xok")){ var ck = t.getAttribute("data-x"), ci = +t.getAttribute("data-i"); xMark(ck, ci, !xState(ck).ok[ci]); return; }
   if(t.getAttribute("data-view")){ go(t.getAttribute("data-view")); return; }
   if(t.classList.contains("done")){
     var e = exById(t.getAttribute("data-id")), on = !st.checks[e.id], sets = getSets(e), miss = on && sets.some(function(x){ return !num(x.r); });
@@ -833,17 +909,24 @@ document.addEventListener("change", function(ev){
   if(f === "kg") for(var k=i+1;k<sets.length;k++){ if(!sets[k].ok && sets[k].kg === was){ sets[k].kg = v; document.querySelector("#sets-" + e.id + ' input[data-i="' + k + '"][data-f="kg"]').value = v; } }
   if(f === "r" && !num(v) && sets[i].ok){ sets[i].ok = false; tg.closest(".srow").classList.remove("ok"); }
   keepSets(e, sets); updateVal(e.s);
+  var rp = document.getElementById("ramp-" + e.id); if(rp) rp.innerHTML = rampText(e);
 });
 
-var timerI = null, timerEnd = 0, audio = null, lock = null, hold = null;
+var timerI = null, timerEnd = 0, audio = null, lock = null, hold = null, task = null;
 function startTimer(sec){
   if(hold) return; // une planche est en cours
+  task = null;
   // Le son doit être débloqué pendant un appui de l’utilisateur
   unlockAudio();
   timerEnd = Date.now() + sec*1000; runTimer();
 }
 function unlockAudio(){
   try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if(audio.state !== "running") audio.resume(); }catch(e){}
+}
+function startTask(k, i){
+  if(hold) return;
+  var it = XTRA[k][i];
+  unlockAudio(); task = {k:k, i:i, it:it, half:!!it.sides}; timerEnd = Date.now() + it.s*1000; runTimer();
 }
 // Grand écran de repos, ou petite pastille si l’utilisateur l’a réduit
 function sizeTimer(big){
@@ -857,9 +940,9 @@ function nextInfo(){
 }
 function runTimer(){
   hideGo();
-  document.getElementById("timerAdd").style.display = hold ? "none" : "";
-  document.getElementById("timerLbl").textContent = hold ? exById(hold.id).name : "Repos";
-  document.getElementById("timerNext").textContent = hold ? "Objectif : " + hold.lo + " à " + hold.hi + " s" : nextInfo();
+  document.getElementById("timerAdd").style.display = hold || (task && task.half) ? "none" : "";
+  document.getElementById("timerLbl").textContent = hold ? exById(hold.id).name : task ? task.it.n : "Repos";
+  document.getElementById("timerNext").textContent = hold ? "Objectif : " + hold.lo + " à " + hold.hi + " s" : task ? (task.half ? "Premier côté" : task.it.d) : nextInfo();
   sizeTimer(!st.mini);
   document.getElementById("timer").classList.add("on");
   if(timerI) clearInterval(timerI); timerI = setInterval(tick, 250); tick(); keepAwake();
@@ -878,7 +961,7 @@ function keepAwake(){
   }).catch(function(){ asking = false; });
 }
 function stopTimer(){
-  hold = null;
+  hold = null; task = null;
   if(timerI) clearInterval(timerI); timerI = null; document.getElementById("timer").classList.remove("on"); sizeTimer(false);
   if(lock){ var l = lock; lock = null; l.release(); }
   showAwake();
@@ -950,6 +1033,8 @@ function tick(){
   var left = Math.max(0, Math.ceil((timerEnd - Date.now())/1000));
   document.getElementById("timerSec").classList.remove("long");
   document.getElementById("timerSec").textContent = Math.floor(left/60) + ":" + ("0"+left%60).slice(-2);
+  if(task && task.half && left <= task.it.s/2){ task.half = false; beep(2); document.getElementById("timerNext").textContent = "Changez de côté"; toast("Changez de côté."); }
+  if(left <= 0 && task){ var tk = task; stopTimer(); ring(); xMark(tk.k, tk.i, true); toast(tk.it.n + " : terminé."); return; }
   if(left <= 0){
     var big = document.getElementById("timer").classList.contains("big"), nx = nextInfo();
     stopTimer(); ring(); if(big) showGo(nx); toast("Repos terminé. Série suivante.");
