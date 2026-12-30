@@ -207,13 +207,49 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
 @media(max-width:639px){.tabs{display:none}}
 @media(min-width:640px){h1{font-size:36px}nav.bottom{display:none}body{padding-bottom:110px}#timer{bottom:24px}#toast{bottom:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Accueil personnalise ---------- */
+.hello{margin:0 0 14px}
+.hello h2{margin:0 0 4px;font-size:25px;line-height:1.15;letter-spacing:-.01em}
+.hello p{margin:0;color:#c9cfda;font-size:14.5px;line-height:1.45}
+.pcard .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.pcard .ph h3{margin:0}
+.pcard .tips{margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+button.link{border:none;background:transparent;color:var(--acc2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px 4px}
+/* ---------- Questionnaire d'arrivee ---------- */
+body.wizopen{overflow:hidden}
+.wiz{position:fixed;inset:0;z-index:120;background:#0d0f13;background-image:radial-gradient(700px 340px at 50% -90px,#2a1b16 0%,rgba(13,15,19,0) 70%);background-repeat:no-repeat;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wiz[hidden]{display:none}
+.wizbox{max-width:560px;margin:0 auto;min-height:100%;padding:calc(22px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+.wiztop{display:flex;justify-content:space-between;align-items:center;min-height:28px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}
+.wiztop button{border:none;background:#212631;color:var(--txt);border:1px solid var(--line);width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.wizbar{height:5px;border-radius:99px;background:#262a35;overflow:hidden;margin-bottom:24px}
+.wizbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.wiz .brand{display:inline-block;font-weight:900;letter-spacing:.08em;color:var(--acc);font-size:15px;margin-bottom:22px}
+.wiz h2.qt{font-size:27px;line-height:1.14;letter-spacing:-.02em;margin:0 0 10px;outline:none}
+.wiz p.qs{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 20px}
+.wiz .opt{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:10px;color:var(--txt);font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.wiz .opt .em{font-size:22px;width:30px;text-align:center;flex:0 0 30px}
+.wiz .opt .ot{flex:1;min-width:0}
+.wiz .opt .ot b{display:block;font-size:15.5px;font-weight:800}
+.wiz .opt .ot small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.wiz .opt .ck{font-weight:900;color:var(--acc);font-size:18px;opacity:0}
+.wiz .opt.sel{border-color:var(--acc);background:#2a1b16}
+.wiz .opt.sel .ck{opacity:1}
+.wizin{display:block;width:100%;background:#12141a;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;color:var(--txt);font-family:inherit;font-size:19px;font-weight:700;outline:none}
+.wizin:focus{border-color:var(--acc)}
+.wizfoot{display:flex;gap:10px;margin-top:20px}
+.wizfoot .btn{flex:1;padding:15px 16px;font-size:15.5px}
+.sumcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin-bottom:4px}
+.sumcard .mini span{color:var(--muted)}
+.sumcard .mini b{color:var(--txt);font-weight:700;font-size:13.5px;text-align:right}
 </style>
 </head>
 <body>
 <header class="wrap">
   <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 688 150" role="img" aria-label="ObjecFIT"><g transform="translate(0 0)"><g><circle cx="50" cy="50" r="42.5" fill="none" stroke="#f2f1ec" stroke-width="16"/><g fill="#f2f1ec"><rect x="46" y="8" width="8" height="17" rx="2"/><rect x="46" y="75" width="8" height="17" rx="2"/></g><g fill="#ff5a36"><rect x="28" y="45.5" width="44" height="9"/><rect x="30.5" y="32" width="11.5" height="36" rx="3"/><rect x="58" y="32" width="11.5" height="36" rx="3"/><rect x="22" y="40" width="9" height="21" rx="2.5"/><rect x="69" y="40" width="9" height="21" rx="2.5"/></g></g></g><path fill="#f2f1ec" d="M162.43 101.57Q157.14 101.57 152.43 100.21Q147.71 98.86 144 96.5Q140.29 94.14 137.86 91Q135.43 87.86 134.71 84.29L140.14 82.86L138.29 99.86H114V-5.71H140.71V42.29L135 40.43Q135.86 36.57 138.36 33.29Q140.86 30 144.43 27.5Q148 25 152.43 23.64Q156.86 22.29 161.71 22.29Q171.57 22.29 179.07 27.36Q186.57 32.43 190.93 41.43Q195.29 50.43 195.29 62Q195.29 73.57 191 82.5Q186.71 91.43 179.29 96.5Q171.86 101.57 162.43 101.57ZM154.71 79.71Q159.29 79.71 162.5 77.5Q165.71 75.29 167.5 71.36Q169.29 67.43 169.29 62Q169.29 56.43 167.57 52.43Q165.86 48.43 162.57 46.36Q159.29 44.29 154.71 44.29Q150.14 44.29 146.86 46.36Q143.57 48.43 141.79 52.43Q140 56.43 140 62Q140 67.43 141.79 71.36Q143.57 75.29 146.86 77.5Q150.14 79.71 154.71 79.71ZM202 130.71 191.86 110.14Q198.86 110.14 202.64 108.57Q206.43 107 207.86 103Q209.29 99 209.29 91.57V23.86H235.86V97.86Q235.86 109.71 232.07 116.93Q228.29 124.14 220.79 127.43Q213.29 130.71 202 130.71ZM223 9.43Q215.71 9.43 211.71 6.07Q207.71 2.71 207.71 -3.43Q207.71 -9.14 211.79 -12.79Q215.86 -16.43 223 -16.43Q230.14 -16.43 234.21 -13.07Q238.29 -9.71 238.29 -3.43Q238.29 2.29 234.14 5.86Q230 9.43 223 9.43ZM290.86 101.43Q277.86 101.43 268.43 96.36Q259 91.29 253.86 82.36Q248.71 73.43 248.71 62Q248.71 53.43 251.57 46.14Q254.43 38.86 259.57 33.5Q264.71 28.14 271.79 25.21Q278.86 22.29 287.29 22.29Q295.57 22.29 302.36 25.14Q309.14 28 314.07 33.29Q319 38.57 321.64 45.71Q324.29 52.86 324 61.43L323.86 67.43H263.86L260.57 54.14H302.57L300 57V54.29Q300 51.14 298.36 48.79Q296.71 46.43 294 45.14Q291.29 43.86 287.86 43.86Q283 43.86 279.79 45.79Q276.57 47.71 274.86 51.29Q273.14 54.86 273.14 59.86Q273.14 65.57 275.5 69.71Q277.86 73.86 282.5 76.14Q287.14 78.43 293.86 78.43Q298.29 78.43 301.64 77.29Q305 76.14 308.86 73.29L321.14 90.57Q316.14 94.57 311.07 96.93Q306 99.29 301 100.36Q296 101.43 290.86 101.43ZM369.86 101.43Q358.57 101.43 349.64 96.29Q340.71 91.14 335.57 82.21Q330.43 73.29 330.43 61.86Q330.43 50.43 335.57 41.5Q340.71 32.57 349.64 27.43Q358.57 22.29 369.86 22.29Q380.14 22.29 388.79 25.57Q397.43 28.86 402.57 35L388.14 52.14Q386.57 50.14 384.14 48.5Q381.71 46.86 378.79 45.93Q375.86 45 372.29 45Q367.57 45 364 47.14Q360.43 49.29 358.5 53.07Q356.57 56.86 356.57 61.71Q356.57 66.57 358.43 70.29Q360.29 74 363.93 76.29Q367.57 78.57 372.29 78.57Q375.86 78.57 378.79 77.71Q381.71 76.86 384.07 75.29Q386.43 73.71 388.14 71.57L402.57 88.86Q397.29 94.86 388.64 98.14Q380 101.43 369.86 101.43Z"/><path fill="#ff5a36" d="M417.29 100V0H445.57V100ZM430.71 63.57V40.86H482.43V63.57ZM430.71 24.43V0H488V24.43ZM505.29 100V76.86H522.71V23.14H505.29V0H568.29V23.14H551V76.86H568.29V100ZM613.71 100V24.43H583.43V0H673.29V24.43H642V100Z"/></svg>
-  <h1>Prendre du muscle,<br>sans lâcher au bout de 3 semaines.</h1>
-  <p>3 séances full body par semaine · environ 1 h · 12 semaines</p>
+  <h1 id="heroTitle">Prendre du muscle,<br>sans lâcher au bout de 3 semaines.</h1>
+  <p id="hdrSub">3 séances full body par semaine · environ 1 h · 12 semaines</p>
 </header>
 
 <nav class="tabs"><div class="wrap">
@@ -225,6 +261,7 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
 
 <main class="wrap">
 <section class="view active" id="view-accueil">
+  <div class="hello" id="hello" hidden></div>
   <div class="hero">
     <div class="row"><div class="wk" id="weekLabel">Le programme n’a pas encore commencé</div><div class="ct" id="weekCount"></div></div>
     <div class="bar"><i id="weekBar"></i></div>
@@ -237,9 +274,15 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
     <div class="acts" style="justify-content:flex-start;margin-bottom:0"><button class="btn" id="saveNow">Sauvegarder</button><button class="btn ghost" id="saveLater">Plus tard</button></div>
   </div>
 
-  <h2 class="sec">La règle des 3</h2>
+  <div class="card pcard" id="profileCard" hidden>
+    <div class="ph"><h3>Votre programme sur mesure</h3><button class="link" id="editProg">Modifier</button></div>
+    <div class="chips" id="pchips"></div>
+    <p class="tips" id="pTip"></p>
+  </div>
+
+  <h2 class="sec" id="ruleTitle">La règle des 3</h2>
   <div class="card">
-    <div class="rule"><div class="k">1</div><span>Trois séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux.</span></div>
+    <div class="rule"><div class="k">1</div><span id="rule1">Trois séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux.</span></div>
     <div class="rule"><div class="k">2</div><span>Une séance manquée ne s’annule jamais deux fois de suite. La suivante est sacrée.</span></div>
     <div class="rule"><div class="k">3</div><span>Jour sans envie : séance plancher de 20 minutes. Elle compte comme une séance.</span></div>
   </div>
@@ -261,8 +304,8 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
     <button class="btn ghost full" data-view="P" style="margin-top:14px">Faire la séance plancher</button>
   </div>
 
-  <h2 class="sec">Après la 4e semaine</h2>
-  <div class="card"><p>Si les 4 premières semaines sont bouclées à 3 séances, ajoutez une 4<sup>e</sup> séance en fin de semaine : répétez simplement la séance A ou B que vous préférez. Pas de nouveau programme à apprendre.</p></div>
+  <h2 class="sec" id="afterTitle">Après la 4e semaine</h2>
+  <div class="card"><p id="afterTxt">Si les 4 premières semaines sont bouclées à 3 séances, ajoutez une 4<sup>e</sup> séance en fin de semaine : répétez simplement la séance A ou B que vous préférez. Pas de nouveau programme à apprendre.</p></div>
 
   <h2 class="sec">Nutrition, en trois lignes</h2>
   <div class="card">
@@ -332,6 +375,14 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
   <button data-view="B"><span class="ic">B</span>Séance B</button>
   <button data-view="suivi"><span class="ic">▤</span>Suivi</button>
 </div></nav>
+
+<div id="wizard" class="wiz" hidden role="dialog" aria-modal="true">
+  <div class="wizbox">
+    <div class="wiztop"><span id="wizStep"></span><button id="wizClose" type="button" aria-label="Fermer" hidden>×</button></div>
+    <div class="wizbar" id="wizBar"><i id="wizProg"></i></div>
+    <div id="wizBody"></div>
+  </div>
+</div>
 
 <div id="timer"><span class="tl" id="timerLbl">Repos</span><span id="timerSec">90 s</span><span class="tn" id="timerNext"></span><button id="timerAdd">+15 s</button><button id="timerStop">Stop</button><button id="timerMini">Réduire</button><span class="tk" id="timerKeep"></span></div>
 <button id="go"><b>C’est reparti</b><span id="goNext"></span><small>Touchez pour fermer</small></button>
@@ -448,7 +499,7 @@ function plan(type){
   return p || (st.plan[type] = {day:todayISO(), alt:{}, order:[]});
 }
 function cur(e){ // l’exercice réellement fait à cette place
-  var id = plan(e.s).alt[e.id], v = id && exById(id); if(!v) return e;
+  var id = plan(e.s).alt[e.id] || defAlt(e), v = id && exById(id); if(!v) return e;
   return Object.assign({}, e, {id:v.id, name:v.name, sub:v.sub, muscles:v.muscles, cues:v.cues, tip:v.tip, img:v.img, step:v.step, up:v.up, bw:v.bw, like:null});
 }
 function ordered(type){
@@ -721,7 +772,7 @@ function renderSave(){
   document.getElementById("saveTxt").textContent = st.dirty > 1 ? st.dirty + " séances à sauvegarder" : "1 séance à sauvegarder";
 }
 function renderHome(){
-  renderSave();
+  renderSave(); renderHello(); renderProfileCard(); renderDeco();
   var n = weekNum(), s = weekSessions().length, t = nextType();
   var wl = document.getElementById("weekLabel"), wc = document.getElementById("weekCount"), wb = document.getElementById("weekBar"), ch = document.getElementById("heroChips");
   if(!st.start){
@@ -729,13 +780,13 @@ function renderHome(){
     wc.textContent = "";
     wb.style.width = "0%";
     ch.innerHTML = '<button class="btn" id="startBtn" style="padding:11px 16px;font-size:14px">Démarrer le programme</button><span class="chip">Première séance : <b>A</b></span>';
-    var sb = document.getElementById("startBtn"); if(sb) sb.onclick = function(){ st.start = todayISO(); saveSt(); renderAll(); toast("C’est parti. Bonne séance A."); go("A"); };
+    var sb = document.getElementById("startBtn"); if(sb) sb.onclick = function(){ st.start = todayISO(); saveSt(); renderAll(); toast("C’est parti" + (st.profile ? ", " + st.profile.name : "") + ". Bonne séance A."); go("A"); };
     return;
   }
   if(n > 12){ wl.textContent = "Cycle de 12 semaines terminé"; } else { wl.textContent = "Semaine " + n + " sur 12"; }
-  wc.textContent = s + " / 3 séances";
-  wb.style.width = Math.min(100, Math.round(s/3*100)) + "%";
-  var dots = ""; for(var i=0;i<Math.max(3,s);i++){ dots += '<span class="chip" style="'+(i<s?'border-color:#2c6b53;color:#9ff0cd':'')+'">'+(i<s?'✓ séance '+(i+1):'séance '+(i+1)+' — à faire')+'</span>'; }
+  wc.textContent = s + " / " + targetDays() + " séances";
+  wb.style.width = Math.min(100, Math.round(s/targetDays()*100)) + "%";
+  var dots = ""; for(var i=0;i<Math.max(targetDays(),s);i++){ dots += '<span class="chip" style="'+(i<s?'border-color:#2c6b53;color:#9ff0cd':'')+'">'+(i<s?'✓ séance '+(i+1):'séance '+(i+1)+' — à faire')+'</span>'; }
   var cur = inProgress(), B = 'style="padding:11px 16px;font-size:14px"', act;
   if(cur){ var x = nextEx(cur); act = '<button class="btn" id="resumeBtn" ' + B + '>Reprendre la ' + LBL[cur].charAt(0).toLowerCase() + LBL[cur].slice(1) + (x.e ? ' · exercice ' + (x.i+1) + '/' + x.n : ' · à valider') + '</button>'; }
   else if(n > 12) act = '<button class="btn" id="againBtn" ' + B + '>Relancer 12 semaines</button>';
@@ -759,7 +810,7 @@ function renderLists(){
         '<button class="chev" data-id="' + e.id + '"></button>' +
         '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + v.name + ' : tout marquer comme fait">✓</button></div>' +
         '<div class="ex-meta"><span>' + v.muscles + '</span><b>' + e.sets + ' × ' + e.reps + '</b><i>repos ' + e.rest + '</i></div>' +
-        '<div class="busy"><button class="bopen" data-id="' + e.id + '" aria-expanded="false">' + (SWAP[e.id] ? 'Machine occupée ?' : 'Faire plus tard ?') + '</button><div class="bpan" hidden></div></div>' +
+        '<div class="busy"><button class="bopen" data-id="' + e.id + '" aria-expanded="false">' + (SWAP[e.id] ? (st.profile && st.profile.equip === "maison" ? 'Remplacer l’exercice ?' : 'Machine occupée ?') : 'Faire plus tard ?') + '</button><div class="bpan" hidden></div></div>' +
         '<details class="how" data-id="' + e.id + '"' + (open ? ' open' : '') + '><summary>Voir le mouvement</summary>' +
         (v.img ? '<figure><img src="' + IMG[v.img] + '" alt="' + v.name + ' : illustration du mouvement"></figure>' : '') +
         '<div class="how-txt"><ul class="cues">' + cues + '</ul><div class="tip">' + v.tip + '</div></div></details>' +
@@ -803,7 +854,8 @@ function validate(type){
   saveSt(); renderAll();
   var w = weekSessions().length;
   stopTimer(); go("accueil");
-  toast(LBL[type] + " enregistrée. " + w + " séance" + (w>1?"s":"") + " cette semaine.");
+  var pn = st.profile ? st.profile.name : ""; var wt = targetDays();
+  toast((pn ? "Bravo " + pn + " ! " : "") + LBL[type] + " enregistrée. " + w + " séance" + (w>1?"s":"") + " cette semaine." + (pn && w >= wt ? " Semaine tenue, " + pn + " !" : ""));
 }
 
 function renderSuivi(){
@@ -814,7 +866,7 @@ function renderSuivi(){
   var s = weekSessions().length, dots = "";
   for(var i=0;i<Math.max(3,s);i++){ dots += '<span class="chip" style="'+(i<s?'border-color:#2c6b53;color:#9ff0cd':'')+'">'+(i<s?'✓ séance '+(i+1):'séance '+(i+1))+'</span>'; }
   document.getElementById("weekDots").innerHTML = dots;
-  var msg = s >= 3 ? "Semaine tenue : 3 séances ou plus. C’est exactement ça, la régularité." : (s === 2 ? "Deux séances sur trois. Il en manque une : la prochaine ne s’annule pas." : (s === 1 ? "Une séance sur trois. Il reste deux créneaux cette semaine." : (st.start ? "Aucune séance cette semaine pour l’instant." : "Démarrez le programme depuis l’accueil.")));
+  var wct = targetDays(), who = st.profile ? st.profile.name : ""; var msg = s >= wct ? "Semaine tenue" + (who ? ", " + who : "") + " : " + wct + " séances ou plus. C’est exactement ça, la régularité." : (s === wct-1 ? (who ? who + ", il" : "Il") + " en manque " + (wct-s) + " sur " + wct + " : la prochaine ne s’annule pas." : (s > 0 ? (who ? "Bien joué " + who + " : " : "") + s + " séance" + (s>1?"s":"") + " sur " + wct + ". Il reste " + (wct-s) + " créneau" + (wct-s>1?"x":"") + " cette semaine." : (st.start ? (who ? who + ", aucune" : "Aucune") + " séance cette semaine pour l’instant." : "Démarrez le programme depuis l’accueil.")));
   document.getElementById("weekMsg").textContent = msg;
   var h = document.getElementById("history");
   if(!st.history.length){ h.innerHTML = '<div class="empty">Aucune séance enregistrée pour l’instant.</div>'; return; }
@@ -990,7 +1042,7 @@ document.addEventListener("click", function(ev){
     if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.gone.push(h.id); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
     return;
   }
-  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], dirty:0}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
+  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ var keepP = st.profile; st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], dirty:0}; if(keepP) st.profile = keepP; st.plan = {}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
 });
 
 // Mémorise les consignes repliées ou dépliées
@@ -1159,7 +1211,7 @@ document.getElementById("timerSec").addEventListener("click", function(){ if(tim
 document.getElementById("timerAdd").addEventListener("click", function(){ timerEnd += 15000; tick(); });
 // App restée ouverte en arrière-plan : on refait le point si le jour a changé
 var seenDay = todayISO();
-document.addEventListener("visibilitychange", function(){ if(!document.hidden && !timerI && todayISO() !== seenDay){ seenDay = todayISO(); renderAll(); openApp(); } });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && !timerI && todayISO() !== seenDay){ seenDay = todayISO(); renderAll(); if(window.wizardOpen && window.wizardOpen()) renderWizard(); else openApp(); } });
 document.addEventListener("visibilitychange", function(){ if(!document.hidden && timerI){ tick(); if(timerI) keepAwake(); } });
 
 document.addEventListener("touchend", unlockAudio, {passive:true});
@@ -1167,7 +1219,237 @@ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigato
 
 // Le navigateur ne doit pas rétablir l’ancienne position par-dessus la reprise
 if("scrollRestoration" in history) history.scrollRestoration = "manual";
-renderAll(); openApp();
+
+// ====================================================================
+// PROFIL : questionnaire d’arrivée, programme adapté et encouragements
+// ====================================================================
+var GOALLBL = {muscle:"Prendre du muscle", perte:"Perdre du poids", force:"Gagner en force", forme:"Rester en forme"};
+var LEVELLBL = {debutant:"Débutant", intermediaire:"Intermédiaire", avance:"Avancé"};
+var EQUIPLBL = {salle:"Salle de sport", maison:"Haltères à la maison"};
+var TIPS = {
+  muscle: "Objectif muscle : des séries de 8 à 15 répétitions, une charge qui monte dès que le haut de la fourchette est atteint. Ajoutez +200 à 300 kcal par jour et 1,6 à 2 g de protéines par kg : le muscle se construit aussi à table et au lit.",
+  perte: "Objectif minceur : des séries de 12 à 15 répétitions et des repos courts, de 45 s à 1 min. Ajoutez 7 000 à 8 000 pas par jour et un léger déficit calorique, sans jamais sauter de repas avant la séance.",
+  force: "Objectif force : des séries lourdes de 5 à 8 répétitions et des repos longs, de 2 à 2 min 30. Chargez tant que la technique reste propre, jamais jusqu’à l’échec.",
+  forme: "Objectif forme : des séries de 10 à 12 répétitions, repos de 90 s. Le meilleur programme est celui que vous tenez : la régularité avant l’intensité."
+};
+// Adaptation des répétitions et des repos selon l’objectif (les séries dépendent du niveau)
+var TUNE = {
+  force: {a1:["6-8","2 min",120], a2:["5-6","2 min 30",150], a3:["6-8","2 min",120], a4:["10-12","90 s",90], a5:["8-10","90 s",90],
+          b1:["5-6","2 min 30",150], b2:["6-8","2 min",120], b3:["6-8","2 min",120], b4:["8-10","90 s",90], b5:["6-8","2 min",120], b6:["10-12","60 s",60]},
+  perte: {a1:["12-15","60 s",60], a2:["12-15","60 s",60], a3:["12-15","60 s",60], a4:["15-20","45 s",45], a5:["12-15","45 s",45], a6:["40-60 s","45 s",45],
+          b1:["12-15","60 s",60], b2:["12-15","60 s",60], b3:["12-15","60 s",60], b4:["12-15","45 s",45], b5:["10-12","60 s",60], b6:["15-20","45 s",45]},
+  forme: {a1:["10-12","90 s",90], a2:["10-12","90 s",90], a3:["10-12","90 s",90], a4:["12-15","90 s",90], a5:["10-12","90 s",90],
+          b1:["10-12","90 s",90], b2:["10-12","90 s",90], b3:["10-12","90 s",90], b4:["10-12","90 s",90], b5:["10-12","90 s",90], b6:["12-15","90 s",90]}
+};
+var BASE_EX = EX.map(function(e){ return {sets:e.sets, reps:e.reps, rest:e.rest, sec:e.sec}; });
+function targetDays(){ return st.profile && +st.profile.days === 4 ? 4 : 3; }
+function applyProgram(){
+  EX.forEach(function(e, i){
+    var b = BASE_EX[i];
+    e.sets = b.sets; e.reps = b.reps; e.rest = b.rest; e.sec = b.sec;
+    var p = st.profile; if(!p || e.s === "P") return;
+    var tu = TUNE[p.goal] && TUNE[p.goal][e.id];
+    if(tu){ e.reps = tu[0]; e.rest = tu[1]; e.sec = tu[2]; }
+    if(p.level === "debutant") e.sets = "2";
+    else if(p.level === "avance" && !timed(e)) e.sets = "4";
+  });
+}
+// Variantes aux haltères quand on s’entraîne à la maison
+var HOME_ALT = {a1:"fentes", a2:"dhalt", a3:"rowh", b1:"goblet", b2:"epd", b3:"rowp", b4:"sdtr", b5:"pserr", b6:"crs", p1:"goblet", p2:"rowh", p3:"dhalt"};
+function defAlt(e){ return st.profile && st.profile.equip === "maison" ? (HOME_ALT[e.id] || null) : null; }
+function cleanName(v){
+  v = String(v || "").replace(/[\s]+/g, " ").trim().slice(0, 24);
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : "";
+}
+function detailLine(g){
+  if(g === "force") return "Séries lourdes de 5 à 8 répétitions · repos 2 à 2 min 30";
+  if(g === "perte") return "Séries de 12 à 15 répétitions · repos 45 s à 1 min";
+  if(g === "forme") return "Séries de 10 à 12 répétitions · repos 90 s";
+  return "Séries de 8 à 15 répétitions · repos 60 s à 2 min";
+}
+function profileSummary(p){
+  var rows = [];
+  rows.push(["Objectif", GOALLBL[p.goal] || ""]);
+  rows.push(["Niveau", (LEVELLBL[p.level] || "") + " · " + (p.level === "debutant" ? "2 séries" : p.level === "avance" ? "4 séries" : "3 séries") + " par exercice"]);
+  rows.push(["Rythme", (+p.days === 4 ? "4 séances" : "3 séances") + " par semaine"]);
+  rows.push(["Matériel", EQUIPLBL[p.equip] || ""]);
+  rows.push(["Répétitions", detailLine(p.goal)]);
+  if(p.equip === "maison") rows.push(["Variantes", "Exercices aux haltères à la place des machines"]);
+  return rows;
+}
+function cheerMsg(){
+  var p = st.profile, n = p.name, t = targetDays(), s = weekSessions().length, total = st.history.length, w = weekNum();
+  if(w > 12) return n + ", 12 semaines bouclées : vous avez tenu. C’est rare, et ça se voit.";
+  if(!st.start && !total) return "Bienvenue " + n + " ! Votre programme est prêt : touchez « Démarrer le programme » et la première séance est à vous.";
+  if(doneToday() && s >= t) return "Semaine tenue et séance faite aujourd’hui, " + n + " : " + s + " séances, bravo !";
+  if(doneToday()) return "Séance faite aujourd’hui, " + n + ". Repos mérité : le muscle se construit aussi quand vous récupérez.";
+  if(s >= t) return "Semaine tenue, " + n + " : " + s + " séances. C’est exactement cette régularité qui change les choses, bravo !";
+  if(s === t - 1) return "Déjà " + s + " séance" + (s > 1 ? "s" : "") + " sur " + t + " cette semaine, " + n + ". Il en manque une : vous en êtes capable.";
+  if(s > 0) return n + ", " + s + " séance" + (s > 1 ? "s" : "") + " cette semaine : bien joué. La prochaine est sacrée.";
+  if(total > 0) return n + ", pas encore de séance cette semaine. Une seule aujourd’hui, et la semaine redémarre.";
+  return "Semaine 1, " + n + " : votre première séance vous attend, et vous serez fier de l’avoir faite.";
+}
+function renderHello(){
+  var el = document.getElementById("hello"); if(!el) return;
+  if(!st.profile){ el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = "<h2>Bonjour, " + esc(st.profile.name) + " 👋</h2><p>" + esc(cheerMsg()) + "</p>";
+}
+function renderDeco(){
+  var t = targetDays(), p = st.profile;
+  var sub = document.getElementById("hdrSub");
+  if(sub) sub.textContent = (t === 4 ? "4 séances" : "3 séances") + " full body par semaine · environ 1 h · 12 semaines";
+  var ht = document.getElementById("heroTitle");
+  if(ht && p) ht.innerHTML = p.goal === "perte" ? "Perdre du poids,<br>sans y passer votre vie." : p.goal === "force" ? "Gagner en force,<br>séance après séance." : p.goal === "forme" ? "Rester en forme,<br>simplement et pour longtemps." : "Prendre du muscle,<br>sans lâcher au bout de 3 semaines.";
+  var rt = document.getElementById("ruleTitle"); if(rt) rt.textContent = "La règle des " + t;
+  var r1 = document.getElementById("rule1");
+  if(r1) r1.textContent = t === 4 ? "Quatre séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux." : "Trois séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux.";
+  var at = document.getElementById("afterTitle"), ax = document.getElementById("afterTxt");
+  if(t === 4){
+    if(at) at.textContent = "Votre rythme : 4 séances";
+    if(ax) ax.innerHTML = "Alternez A et B sur quatre séances (A-B-A-B), avec au moins un jour de repos entre deux séances. Semaine chargée ? Trois séances suffisent à maintenir le cap.";
+  } else {
+    if(at) at.textContent = "Après la 4e semaine";
+    if(ax) ax.innerHTML = "Si les 4 premières semaines sont bouclées à 3 séances, ajoutez une 4<sup>e</sup> séance en fin de semaine : répétez simplement la séance A ou B que vous préférez. Pas de nouveau programme à apprendre.";
+  }
+}
+function renderProfileCard(){
+  var box = document.getElementById("profileCard"); if(!box) return;
+  var p = st.profile; if(!p){ box.hidden = true; return; }
+  box.hidden = false;
+  document.getElementById("pchips").innerHTML =
+    '<span class="chip">🎯 <b>' + GOALLBL[p.goal] + '</b></span>' +
+    '<span class="chip">📶 ' + LEVELLBL[p.level] + '</span>' +
+    '<span class="chip">📅 ' + (+p.days === 4 ? "4 séances / semaine" : "3 séances / semaine") + '</span>' +
+    '<span class="chip">' + (p.equip === "maison" ? "🏠 Haltères à la maison" : "🏋️ Salle de sport") + '</span>';
+  var tip = TIPS[p.goal] || "";
+  if(p.level === "debutant") tip += " Niveau débutant : 2 séries par exercice pour bien apprendre les mouvements.";
+  else if(p.level === "avance") tip += " Niveau avancé : 4 séries par exercice.";
+  if(p.equip === "maison") tip += " Machines remplacées par des variantes aux haltères.";
+  document.getElementById("pTip").textContent = tip;
+}
+
+// ---------- Questionnaire d’arrivée ----------
+var WOPTS = {
+  goal: [
+    {v:"muscle", e:"🏋️", t:"Prendre du muscle", d:"Gagner du volume et de la forme."},
+    {v:"perte", e:"🔥", t:"Perdre du poids", d:"Dépenser plus, tonifier, affiner la silhouette."},
+    {v:"force", e:"💥", t:"Gagner en force", d:"Soulever plus lourd, avec moins de répétitions."},
+    {v:"forme", e:"🌿", t:"Rester en forme", d:"Bouger pour la santé, sans forcer."}
+  ],
+  level: [
+    {v:"debutant", e:"🌱", t:"Débutant", d:"Je commence ou je reprends après une longue pause."},
+    {v:"intermediaire", e:"⚙️", t:"Intermédiaire", d:"Je connais les machines et je m’entraîne déjà."},
+    {v:"avance", e:"🚀", t:"Avancé", d:"Je m’entraîne régulièrement depuis plus d’un an."}
+  ],
+  days: [
+    {v:"3", e:"📅", t:"3 séances par semaine", d:"Le rythme recommandé : idéal pour tenir sur la durée."},
+    {v:"4", e:"🔥", t:"4 séances par semaine", d:"Pour un rythme soutenu, si votre emploi du temps le permet."}
+  ],
+  equip: [
+    {v:"salle", e:"🏢", t:"Salle de sport", d:"Machines, poulies et haltères (Basic Fit, Fitness Park…)."},
+    {v:"maison", e:"🏠", t:"Haltères à la maison", d:"Une paire d’haltères suffit : chaque machine est remplacée."}
+  ]
+};
+var wzd = null;
+window.wizardOpen = function(){ return !!wzd; };
+function openWizard(edit){
+  var p = st.profile || {};
+  wzd = {step: edit ? 1 : 0, edit: !!edit, name: p.name || "", goal: p.goal || "", level: p.level || "", days: p.days ? String(p.days) : "", equip: p.equip || ""};
+  var w = document.getElementById("wizard"); w.hidden = false; w.scrollTop = 0;
+  document.body.classList.add("wizopen");
+  renderWizard();
+}
+function closeWizard(){
+  document.getElementById("wizard").hidden = true;
+  document.body.classList.remove("wizopen");
+  wzd = null;
+}
+function optsHtml(key){
+  return WOPTS[key].map(function(o){
+    return '<button type="button" class="opt' + (wzd[key] === o.v ? ' sel' : '') + '" data-k="' + key + '" data-v="' + o.v + '"><span class="em">' + o.e + '</span><span class="ot"><b>' + o.t + '</b><small>' + o.d + '</small></span><span class="ck">✓</span></button>';
+  }).join("");
+}
+function renderWizard(){
+  if(!wzd) return;
+  var w = wzd, body = document.getElementById("wizBody"), stp = document.getElementById("wizStep"), bar = document.getElementById("wizProg"), close = document.getElementById("wizClose");
+  close.hidden = !w.edit;
+  stp.textContent = w.step === 0 ? "" : w.step >= 6 ? "Terminé" : "Étape " + w.step + " sur 5";
+  bar.style.width = Math.round(Math.min(w.step, 6) / 6 * 100) + "%";
+  var back = w.step > 0 ? '<button type="button" class="btn ghost" data-wz="back">Retour</button>' : "";
+  var html = "";
+  if(w.step === 0){
+    html = '<div class="brand">ObjecFIT</div><h2 class="qt" tabindex="-1">Bienvenue 👋</h2>' +
+      '<p class="qs">Avant la première séance, parlons un peu de vous. Cinq questions rapides, moins d’une minute : votre objectif, votre niveau, votre rythme et votre matériel. Ensuite, le programme, les séances et les encouragements s’adaptent à vous.</p>' +
+      '<div class="wizfoot"><button type="button" class="btn" data-wz="start">C’est parti</button></div>';
+  } else if(w.step === 1){
+    html = '<h2 class="qt" tabindex="-1">Comment vous appelle-t-on ?</h2>' +
+      '<p class="qs">Votre prénom suffit. C’est avec lui que l’app vous souhaitera la bienvenue et vous complimentera quand vous aurez tenu vos séances.</p>' +
+      '<input class="wizin" id="wizName" type="text" inputmode="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Votre prénom" aria-label="Votre prénom" value="' + esc(w.name) + '">' +
+      '<div class="wizfoot">' + back + '<button type="button" class="btn" id="wizNext" data-wz="next"' + (w.name.trim() ? '' : ' disabled') + '>Continuer</button></div>';
+  } else if(w.step >= 2 && w.step <= 5){
+    var q = {
+      2: ["Quel est votre objectif ?", "C’est lui qui règle le nombre de répétitions et les temps de repos.", "goal"],
+      3: ["Quel est votre niveau ?", "Il règle le nombre de séries : on démarre léger ou on charge davantage.", "level"],
+      4: ["Combien de séances par semaine ?", "Choisissez ce que vous pouvez vraiment tenir : la régularité gagne toujours.", "days"],
+      5: ["Avec quel matériel ?", "Le programme garde les mêmes muscles et s’adapte à ce que vous avez sous la main.", "equip"]
+    }[w.step];
+    html = '<h2 class="qt" tabindex="-1">' + q[0] + '</h2><p class="qs">' + q[1] + '</p>' + optsHtml(q[2]) +
+      '<div class="wizfoot">' + back + '<button type="button" class="btn" id="wizNext" data-wz="next"' + (w[q[2]] ? '' : ' disabled') + '>Continuer</button></div>';
+  } else {
+    var rows = profileSummary(w).map(function(r){ return '<div class="mini"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join("");
+    html = '<div class="brand">ObjecFIT</div><h2 class="qt" tabindex="-1">Merci ' + esc(w.name) + ' 🙌</h2>' +
+      '<p class="qs">' + (w.edit ? 'Voici votre programme mis à jour.' : 'Voici le programme que l’app a préparé pour vous.') + '</p>' +
+      '<div class="sumcard">' + rows + '</div>' +
+      '<div class="wizfoot">' + back + '<button type="button" class="btn" data-wz="finish">' + (w.edit ? 'Enregistrer' : 'Voir mon programme') + '</button></div>';
+  }
+  body.innerHTML = html;
+  var wz = document.getElementById("wizard"); if(wz) wz.scrollTop = 0;
+  if(w.step === 1){
+    var inp = document.getElementById("wizName");
+    if(inp){
+      inp.addEventListener("input", function(){ w.name = inp.value; var nx = document.getElementById("wizNext"); if(nx) nx.disabled = !inp.value.trim(); });
+      inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); nextWizard(); } });
+      inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
+    }
+  }
+}
+function nextWizard(){
+  var w = wzd; if(!w) return;
+  if(w.step === 1){ w.name = cleanName(w.name); if(!w.name) return; w.step = 2; renderWizard(); return; }
+  if(w.step >= 2 && w.step <= 5){
+    var key = ["goal","level","days","equip"][w.step - 2];
+    if(!w[key]) return;
+    w.step++; renderWizard();
+  }
+}
+function finishWizard(){
+  var w = wzd; if(!w) return;
+  var nm = cleanName(w.name);
+  if(!nm || !w.goal || !w.level || !w.days || !w.equip) return;
+  var was = !!st.profile;
+  st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, since:(st.profile && st.profile.since) || todayISO()};
+  st.plan = {};
+  applyProgram(); saveSt();
+  closeWizard();
+  renderAll(); go("accueil");
+  toast(was ? "C’est à jour, " + nm + " : programme adapté." : "Bienvenue " + nm + " ! Votre programme est prêt.");
+}
+document.getElementById("wizard").addEventListener("click", function(ev){
+  if(!wzd) return;
+  var b = ev.target.closest ? ev.target.closest("button") : null; if(!b) return;
+  if(b.classList.contains("opt")){ wzd[b.getAttribute("data-k")] = b.getAttribute("data-v"); renderWizard(); return; }
+  var a = b.getAttribute("data-wz");
+  if(a === "start"){ wzd.step = 1; renderWizard(); }
+  else if(a === "back"){ if(wzd.step > 0){ wzd.step--; renderWizard(); } }
+  else if(a === "next"){ nextWizard(); }
+  else if(a === "finish"){ finishWizard(); }
+});
+document.getElementById("editProg").onclick = function(){ openWizard(true); };
+
+applyProgram();
+renderAll();
+if(st.profile){ openApp(); } else { openWizard(false); }
 </script>
 </body>
 </html>
