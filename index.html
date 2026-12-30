@@ -134,6 +134,10 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 .bpan p{padding:10px 13px;font-size:12.5px;color:var(--muted)}
 .bpan button{display:block;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;color:var(--txt);font-family:inherit;padding:12px 13px;font-size:14.5px;font-weight:700;cursor:pointer}
 .bpan button span{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px}
+.bpan p.bm{margin:0;padding:11px 13px}
+.bpan p.bm b{color:var(--acc2)}
+.bpan p.bh{margin:0;padding:12px 13px 6px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.bpan p.bh+button{border-top:none}
 .bpan .later{color:var(--acc2)}
 .inst{font-size:12.5px;color:var(--acc2);margin-bottom:10px}
 .ramp{font-size:13px;color:#d6dae2;background:#10131a;border:1px dashed #3a4150;border-radius:12px;padding:9px 12px;margin-bottom:12px}
@@ -393,32 +397,46 @@ var UP = {
 // ---------- Exercices de remplacement. Chacun garde son propre historique.
 var H1 = "prenez l’haltère juste au-dessus (+1 à 2 kg)";
 var CAT = {
-  goblet:{name:"Goblet squat", sub:"Un haltère contre la poitrine", muscles:"Quadriceps · Fessiers", step:2, up:H1, cues:["Haltère tenu à la verticale contre la poitrine, pieds largeur d’épaules.","Descendez entre vos genoux, dos droit, puis remontez en poussant dans tout le pied."], tip:"Gardez les talons au sol."},
-  fentes:{name:"Fentes arrière", sub:"Haltères, répétitions par jambe", muscles:"Quadriceps · Fessiers", step:1, up:H1, cues:["Un haltère dans chaque main, reculez un pied et descendez le genou vers le sol.","Poussez dans le talon avant pour revenir. Finissez une jambe, puis l’autre."], tip:"Le genou avant reste dans l’axe du pied."},
+  goblet:{name:"Goblet squat", nm:1, sub:"Un haltère contre la poitrine", muscles:"Quadriceps · Fessiers", step:2, up:H1, cues:["Haltère tenu à la verticale contre la poitrine, pieds largeur d’épaules.","Descendez entre vos genoux, dos droit, puis remontez en poussant dans tout le pied."], tip:"Gardez les talons au sol."},
+  fentes:{name:"Fentes arrière", sub:"Avec ou sans haltères, répétitions par jambe", muscles:"Quadriceps · Fessiers", nm:1, step:1, up:H1, cues:["Un haltère dans chaque main, reculez un pied et descendez le genou vers le sol.","Poussez dans le talon avant pour revenir. Finissez une jambe, puis l’autre."], tip:"Le genou avant reste dans l’axe du pied."},
   smithsq:{name:"Squat à la Smith machine", sub:"Barre guidée", muscles:"Quadriceps · Fessiers", cues:["Barre sur le haut du dos, pieds légèrement en avant de la barre.","Descendez cuisses à l’horizontale si possible, remontez sans verrouiller les genoux."], tip:"Réglez les butées de sécurité avant de commencer."},
-  dhalt:{name:"Développé haltères", sub:"Banc plat", muscles:"Pectoraux · Triceps · Épaules", step:1, up:H1, cues:["Omoplates serrées, haltères au niveau du bas des pectoraux.","Poussez vers le haut en les rapprochant, redescendez lentement."], tip:"Notez le poids d’un seul haltère."},
+  dhalt:{name:"Développé haltères", nm:1, sub:"Banc plat", muscles:"Pectoraux · Triceps · Épaules", step:1, up:H1, cues:["Omoplates serrées, haltères au niveau du bas des pectoraux.","Poussez vers le haut en les rapprochant, redescendez lentement."], tip:"Notez le poids d’un seul haltère."},
   pec:{name:"Pec deck", sub:"Machine butterfly", muscles:"Pectoraux", cues:["Siège réglé pour avoir les poignées à hauteur de poitrine.","Rapprochez les bras en serrant les pectoraux, revenez lentement."], tip:"Coudes légèrement fléchis, sans forcer sur l’ouverture."},
-  pompes:{name:"Pompes", sub:"Poids du corps", muscles:"Pectoraux · Triceps", bw:1, cues:["Mains un peu plus larges que les épaules, corps aligné.","Descendez la poitrine près du sol, puis poussez."], tip:"Trop dur ? Mains sur un banc. Laissez la charge vide."},
+  pompes:{name:"Pompes", sub:"Poids du corps", muscles:"Pectoraux · Triceps · Épaules", nm:1, bw:1, cues:["Mains un peu plus larges que les épaules, corps aligné.","Descendez la poitrine près du sol, puis poussez."], tip:"Trop dur ? Mains sur un banc. Laissez la charge vide."},
   tract:{name:"Tractions assistées", sub:"Machine à contrepoids", muscles:"Grand dorsal · Biceps", up:"retirez un cran d’assistance", cues:["Mains un peu plus larges que les épaules, genoux sur le support.","Tirez la poitrine vers la barre, redescendez lentement."], tip:"Notez le poids d’assistance : plus il baisse, plus vous progressez."},
-  rowh:{name:"Rowing haltère", sub:"Un bras, appui sur un banc", muscles:"Dos · Biceps", step:1, up:H1, cues:["Une main et un genou sur le banc, dos plat.","Tirez l’haltère vers la hanche, coude près du corps. Finissez un bras, puis l’autre."], tip:"Le buste ne tourne pas."},
+  rowh:{name:"Rowing haltère", sub:"Un bras, appui sur un banc", muscles:"Grand dorsal · Trapèzes moyens · Biceps", nm:1, step:1, up:H1, cues:["Une main et un genou sur le banc, dos plat.","Tirez l’haltère vers la hanche, coude près du corps. Finissez un bras, puis l’autre."], tip:"Le buste ne tourne pas."},
   pull:{name:"Tirage bras tendus", sub:"Poulie haute, barre ou corde", muscles:"Grand dorsal", cues:["Buste légèrement penché, bras presque tendus.","Amenez la barre vers les cuisses, revenez en contrôlant."], tip:"Prenez nettement plus léger qu’au tirage vertical."},
   latp:{name:"Élévations à la poulie", sub:"Poulie basse, un bras", muscles:"Épaules · deltoïde moyen", step:1, up:"ajoutez le plus petit cran", cues:["Poulie en bas, de profil, poignée dans la main opposée.","Montez le bras jusqu’à l’horizontale, redescendez lentement."], tip:"Finissez un bras, puis l’autre."},
   latm:{name:"Machine à élévations latérales", sub:"Assis", muscles:"Épaules · deltoïde moyen", up:"ajoutez le plus petit cran", cues:["Coudes contre les coussins, épaules basses.","Montez jusqu’à l’horizontale, redescendez en 3 secondes."], tip:"Ne haussez pas les épaules."},
   curlc:{name:"Curl à la corde", sub:"Poulie basse", muscles:"Biceps · Avant-bras", cues:["Corde tenue paumes face à face, coudes collés au buste.","Montez vers les épaules, redescendez lentement."], tip:"Le buste reste immobile."},
   curlb:{name:"Curl barre", sub:"Barre EZ ou droite", muscles:"Biceps", cues:["Mains largeur d’épaules, coudes collés au buste.","Montez la barre sans balancer, contrôlez la descente."], tip:"Comptez le poids total, barre comprise."},
+  smithb:{name:"Développé couché Smith", sub:"Barre guidée", muscles:"Pectoraux · Triceps · Épaules", cues:["Banc centré, barre au-dessus du bas des pectoraux.","Descendez lentement jusqu’à frôler la poitrine, puis poussez."], tip:"Réglez les butées de sécurité avant de commencer."},
   epm:{name:"Développé épaules machine", sub:"Assis", muscles:"Épaules · Triceps", cues:["Siège réglé pour avoir les poignées à hauteur d’épaules.","Poussez sans verrouiller les coudes, redescendez lentement."], tip:"Dos plaqué au dossier."},
   eps:{name:"Développé épaules Smith", sub:"Barre guidée, assis", muscles:"Épaules · Triceps", cues:["Banc presque vertical, barre devant le visage.","Poussez vers le haut, redescendez au niveau du menton."], tip:"Réglez les butées avant de commencer."},
-  rowm:{name:"Rowing machine", sub:"Buste appuyé", muscles:"Dos · Trapèzes moyens", cues:["Poitrine contre le support, bras tendus.","Tirez les coudes en arrière, serrez les omoplates, revenez lentement."], tip:"La poitrine ne décolle pas du support."},
+  rowm:{name:"Rowing machine", sub:"Buste appuyé", muscles:"Dos · Trapèzes moyens, grands dorsaux", cues:["Poitrine contre le support, bras tendus.","Tirez les coudes en arrière, serrez les omoplates, revenez lentement."], tip:"La poitrine ne décolle pas du support."},
   curla:{name:"Leg curl assis", sub:"Machine", muscles:"Ischio-jambiers", cues:["Genoux au bord du siège, cuisses bien calées.","Ramenez les talons sous vous, revenez lentement."], tip:"Dos contre le dossier."},
-  sdtr:{name:"Soulevé de terre roumain", sub:"Haltères", muscles:"Ischio-jambiers · Fessiers", step:1, up:H1, cues:["Haltères devant les cuisses, genoux à peine fléchis.","Reculez les hanches dos plat jusqu’à sentir l’étirement, puis remontez."], tip:"Dos toujours plat. Commencez très léger."},
+  sdtr:{name:"Soulevé de terre roumain", nm:1, sub:"Haltères", muscles:"Ischio-jambiers · Fessiers", step:1, up:H1, cues:["Haltères devant les cuisses, genoux à peine fléchis.","Reculez les hanches dos plat jusqu’à sentir l’étirement, puis remontez."], tip:"Dos toujours plat. Commencez très léger."},
   trip:{name:"Extension triceps", sub:"Poulie haute, corde ou barre", muscles:"Triceps", cues:["Coudes collés au buste.","Tendez les bras vers le bas, remontez lentement."], tip:"Seuls les avant-bras bougent."},
-  crs:{name:"Crunch au sol", sub:"Poids du corps", muscles:"Grand droit de l’abdomen", bw:1, cues:["Allongé, genoux pliés, mains près des tempes.","Enroulez le haut du dos en expirant, redescendez lentement."], tip:"Ne tirez pas sur la nuque. Laissez la charge vide."},
-  gen:{name:"Relevé de genoux", sub:"Chaise romaine", muscles:"Abdominaux", bw:1, cues:["Avant-bras sur les appuis, dos plaqué.","Montez les genoux vers la poitrine, redescendez sans élan."], tip:"Laissez la charge vide."}
+  crs:{name:"Crunch au sol", nm:1, sub:"Poids du corps", muscles:"Grand droit de l’abdomen", bw:1, cues:["Allongé, genoux pliés, mains près des tempes.","Enroulez le haut du dos en expirant, redescendez lentement."], tip:"Ne tirez pas sur la nuque. Laissez la charge vide."},
+  tracb:{name:"Tractions à la barre", sub:"Poids du corps", muscles:"Grand dorsal · Biceps", bw:1, nm:1, cues:["Mains un peu plus larges que les épaules, épaules basses.","Montez le menton vers la barre, redescendez bras presque tendus."], tip:"Trop dur ? Faites les tractions négatives. Laissez la charge vide."},
+  tracn:{name:"Tractions négatives", sub:"Poids du corps, plus facile", muscles:"Grand dorsal · Biceps", bw:1, nm:1, cues:["Montez en haut de la barre à l’aide d’un banc ou d’un petit saut.","Descendez le plus lentement possible, en 3 à 5 secondes."], tip:"Arrêtez la série quand vous ne freinez plus la descente."},
+  elat:{name:"Élévations à l’élastique", sub:"Élastique sous les pieds", muscles:"Épaules · deltoïde moyen", bw:1, nm:1, cues:["Debout sur l’élastique, une extrémité dans chaque main.","Montez les bras jusqu’à l’horizontale, redescendez en 3 secondes."], tip:"Écartez les pieds pour durcir. Laissez la charge vide."},
+  ecurl:{name:"Curl marteau à l’élastique", sub:"Élastique sous les pieds", muscles:"Biceps · Avant-bras", bw:1, nm:1, cues:["Debout sur l’élastique, paumes face à face, coudes collés au buste.","Montez vers les épaules, contrôlez la descente."], tip:"Écartez les pieds pour durcir. Laissez la charge vide."},
+  epd:{name:"Développé épaules debout", sub:"Haltères, sans banc", muscles:"Épaules · Triceps", step:1, up:H1, nm:1, cues:["Haltères à hauteur des oreilles, ventre et fessiers serrés.","Poussez vers le haut sans cambrer, redescendez lentement."], tip:"Prenez un peu plus léger qu’assis."},
+  pike:{name:"Pompes piquées", sub:"Poids du corps, hanches hautes", muscles:"Épaules · Triceps", bw:1, nm:1, cues:["Mains au sol, hanches hautes, corps en V renversé.","Descendez le haut de la tête vers le sol, puis poussez."], tip:"Trop dur ? Mains sur un banc. Laissez la charge vide."},
+  rowp:{name:"Rowing buste penché", sub:"Deux haltères", muscles:"Dos · Trapèzes moyens, grands dorsaux", step:1, up:H1, nm:1, cues:["Genoux fléchis, buste penché, dos plat.","Tirez les haltères vers les hanches en serrant les omoplates, redescendez lentement."], tip:"Si le dos s’arrondit, allégez."},
+  glis:{name:"Leg curl au sol", sub:"Talons sur une serviette", muscles:"Ischio-jambiers", bw:1, nm:1, cues:["Allongé sur le dos, hanches levées, talons sur une serviette qui glisse.","Éloignez lentement les talons, puis ramenez-les sans poser les hanches."], tip:"Trop dur ? Faites seulement la partie où les talons s’éloignent."},
+  pserr:{name:"Pompes serrées", sub:"Poids du corps, mains rapprochées", muscles:"Triceps · Pectoraux", bw:1, nm:1, cues:["Mains à largeur d’épaules, coudes près du corps.","Descendez la poitrine vers les mains, puis poussez."], tip:"Trop dur ? Mains sur un banc. Laissez la charge vide."},
+  dbar:{name:"Dips aux barres parallèles", sub:"Poids du corps", muscles:"Triceps · Pectoraux", bw:1, nm:1, cues:["Bras tendus sur les barres, buste légèrement penché.","Descendez jusqu’à avoir les épaules à hauteur des coudes, puis remontez."], tip:"Arrêtez si l’épaule tire, et prenez les pompes serrées."},
+  pbent:{name:"Relevé de jambes au sol", sub:"Poids du corps", muscles:"Grand droit de l’abdomen", bw:1, nm:1, cues:["Allongé, bas du dos plaqué au sol, jambes presque tendues.","Montez les jambes à la verticale, puis décollez un peu le bassin."], tip:"Si le dos se creuse, pliez les genoux."},
+  gen:{name:"Relevé de genoux", sub:"Chaise romaine", muscles:"Grand droit de l’abdomen", bw:1, cues:["Avant-bras sur les appuis, dos plaqué.","Montez les genoux vers la poitrine, redescendez sans élan."], tip:"Laissez la charge vide."}
 };
+// Mêmes muscles que l’exercice prévu, avec toujours au moins une option sans machine (nm).
+// (pec, pull, curlb et trip ne sont plus proposés, mais restent lisibles dans l’historique.)
 var SWAP = {
-  a1:["goblet","fentes","smithsq"], a2:["dhalt","pec","pompes"], a3:["tract","rowh","pull"], a4:["latp","latm"], a5:["curlc","curlb"],
-  b1:["goblet","a1","fentes"], b2:["epm","eps"], b3:["rowh","rowm"], b4:["curla","sdtr"], b5:["trip","pompes"], b6:["crs","gen"],
-  p1:["goblet","fentes"], p2:["rowh","tract"], p3:["dhalt","pompes"]
+  a1:["goblet","fentes","smithsq"], a2:["dhalt","pompes","smithb"], a3:["tracb","tracn","rowh","tract"], a4:["elat","latp","latm"], a5:["ecurl","curlc"],
+  b1:["goblet","fentes","a1"], b2:["epd","pike","epm","eps"], b3:["rowh","rowp","rowm"], b4:["glis","sdtr","curla"], b5:["pserr","dbar"], b6:["crs","pbent","gen"],
+  p1:["goblet","fentes"], p2:["tracn","rowh","tract"], p3:["pompes","dhalt"]
 };
 var ALLX = EX.concat(Object.keys(CAT).map(function(id){ return Object.assign({id:id, s:"X", sets:"3", reps:"8-12"}, CAT[id]); }));
 function exById(id){ for(var i=0;i<ALLX.length;i++){ if(ALLX[i].id === id) return ALLX[i]; } return null; }
@@ -440,8 +458,12 @@ function ordered(type){
 function busyHtml(e){
   var v = cur(e), begun = getSets(e).some(function(x){ return x.ok; }), nx = after(e), h = "";
   if(!begun && SWAP[e.id]){
-    h += "<p>Remplacer par :</p>";
-    [e.id].concat(SWAP[e.id]).forEach(function(id){ var a = exById(id); if(id !== v.id) h += '<button class="swap" data-id="' + e.id + '" data-to="' + id + '">' + a.name + '<span>' + (id === e.id ? "Exercice prévu" : a.sub) + '</span></button>'; });
+    var btn = function(id){ var a = exById(id); return id === v.id ? "" : '<button class="swap" data-id="' + e.id + '" data-to="' + id + '">' + a.name + '<span>' + (id === e.id ? "Exercice prévu" : a.sub) + '</span></button>'; };
+    h += '<p class="bm">Mêmes muscles : <b>' + e.muscles + '</b></p>' + (v.id !== e.id ? btn(e.id) : "");
+    [["Sans machine", 1], ["Autre machine", 0]].forEach(function(g){
+      var l = SWAP[e.id].filter(function(id){ return !!exById(id).nm === !!g[1] && id !== v.id; });
+      if(l.length) h += '<p class="bh">' + g[0] + '</p>' + l.map(btn).join("");
+    });
   }
   if(nx) h += '<button class="later" data-id="' + e.id + '">Faire plus tard<span>Passe sous « ' + cur(nx).name + ' »</span></button>';
   return h || "<p>C’est le dernier exercice restant. Vous pouvez aussi valider la séance sans lui.</p>";
