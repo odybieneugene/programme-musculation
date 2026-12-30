@@ -263,9 +263,9 @@ body.nutriopen{overflow:hidden}
 .nsec{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 18px;margin:20px 0 10px}
 .nsec span{font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:900}
 .nsec small{color:var(--acc2);font-size:11px;font-weight:800}
-.ncarousel{display:flex;gap:12px;overflow-x:auto;padding:0 18px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.ncarousel::-webkit-scrollbar{display:none}
-.rcard{position:relative;flex:0 0 100%;width:100%;max-width:none;padding:0;border:1px solid #2b313d;border-radius:22px;background:#171b23;color:var(--txt);font-family:inherit;text-align:left;overflow:hidden;scroll-snap-align:start;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.ncarousel{display:block;padding:0 18px 4px}
+.rcard{display:none;position:relative;width:100%;padding:0;border:1px solid #2b313d;border-radius:22px;background:#171b23;color:var(--txt);font-family:inherit;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.rcard.on{display:block}
 .nnav{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 18px 0}
 .narrow{width:34px;height:34px;border-radius:50%;border:1px solid #2b313d;background:#1a1f29;color:#e9edf4;font-family:inherit;font-size:21px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .narrow:disabled{opacity:.3;cursor:default}
@@ -445,7 +445,7 @@ body.nutriopen{overflow:hidden}
     <div class="npills" id="nutriTips"></div>
     <div class="nsec"><span>À cuisiner</span><small>2 idées</small></div>
     <div class="ncarousel" id="nutriRecipes"></div>
-    <div class="nnav"><button class="narrow" id="nutriPrev" type="button" aria-label="Recette précédente">‹</button><div class="ndots" id="nutriDots"></div><button class="narrow" id="nutriNext" type="button" aria-label="Recette suivante">›</button></div>
+    <div class="nnav"><button class="narrow" id="nutriArrowPrev" type="button" aria-label="Recette précédente">‹</button><div class="ndots" id="nutriDots"></div><button class="narrow" id="nutriArrowNext" type="button" aria-label="Recette suivante">›</button></div>
     <div class="nfoot"><div class="nnext" id="nutriNext"></div><button class="nclose" id="nutriOk" type="button">Fermer</button></div>
     <p class="ndisc">Conseils généraux, à adapter selon votre santé.</p>
   </div>
@@ -972,9 +972,8 @@ function openNutrition(h){
   document.getElementById("nutriTips").innerHTML = n.pills.map(function(p){ return '<span class="npill"><b>' + esc(p.k) + '</b>' + esc(p.v) + '</span>'; }).join("");
   var car = document.getElementById("nutriRecipes");
   car.innerHTML = n.recipes.map(function(r, i){
-    return '<button class="rcard" type="button" data-rec="' + i + '"><img src="' + NIMG[r.img] + '" alt="' + esc(r.name) + '"><span class="rtime">' + esc(r.time) + '</span><span class="rbody"><span class="rtitle">' + esc(r.name) + '</span><span class="rtag"><span>' + esc(r.tag) + '</span><span>→</span></span></span></button>';
+    return '<button class="rcard' + (i === 0 ? ' on' : '') + '" type="button" data-rec="' + i + '"><img src="' + NIMG[r.img] + '" alt="' + esc(r.name) + '"><span class="rtime">' + esc(r.time) + '</span><span class="rbody"><span class="rtitle">' + esc(r.name) + '</span><span class="rtag"><span>' + esc(r.tag) + '</span><span>→</span></span></span></button>';
   }).join("");
-  car.scrollLeft = 0;
   document.getElementById("nutriDots").innerHTML = n.recipes.map(function(_, i){ return '<button class="ndot' + (i === 0 ? ' on' : '') + '" type="button" data-dot="' + i + '" aria-label="Recette ' + (i + 1) + '"></button>'; }).join("");
   Array.prototype.forEach.call(car.querySelectorAll(".rcard"), function(b){ b.addEventListener("click", function(){ showRecipe(+b.getAttribute("data-rec")); }); });
   Array.prototype.forEach.call(document.querySelectorAll("#nutriDots .ndot"), function(b){ b.addEventListener("click", function(){ nutriGo(+b.getAttribute("data-dot")); }); });
@@ -1011,33 +1010,26 @@ function closeNutrition(){
   document.body.classList.remove("nutriopen");
 }
 function nutriCurrent(){
-  var c = document.getElementById("nutriRecipes"); if(!c) return 0;
-  var cards = c.querySelectorAll(".rcard"), cur = 0, best = 1e9;
-  for(var i = 0; i < cards.length; i++){
-    var d = Math.abs((cards[i].offsetLeft - cards[0].offsetLeft) - c.scrollLeft);
-    if(d < best){ best = d; cur = i; }
-  }
-  return cur;
+  var cards = document.querySelectorAll("#nutriRecipes .rcard");
+  for(var i = 0; i < cards.length; i++){ if(cards[i].classList.contains("on")) return i; }
+  return 0;
 }
 function nutriNavState(){
-  var c = document.getElementById("nutriRecipes"); if(!c) return;
-  var n = c.querySelectorAll(".rcard").length, cur = nutriCurrent();
+  var cards = document.querySelectorAll("#nutriRecipes .rcard"), n = cards.length, cur = nutriCurrent();
   Array.prototype.forEach.call(document.querySelectorAll("#nutriDots .ndot"), function(d, i){ d.classList.toggle("on", i === cur); });
-  var pv = document.getElementById("nutriPrev"), nx = document.getElementById("nutriNext");
+  var pv = document.getElementById("nutriArrowPrev"), nx = document.getElementById("nutriArrowNext");
   if(pv) pv.disabled = cur <= 0;
   if(nx) nx.disabled = cur >= n - 1;
 }
 function nutriGo(i){
-  var c = document.getElementById("nutriRecipes"); if(!c) return;
-  var cards = c.querySelectorAll(".rcard"); if(!cards.length) return;
+  var cards = document.querySelectorAll("#nutriRecipes .rcard"); if(!cards.length) return;
   i = Math.max(0, Math.min(cards.length - 1, i));
-  var left = cards[i].offsetLeft - cards[0].offsetLeft;
-  if(c.scrollTo) c.scrollTo({left:left, behavior:"smooth"}); else c.scrollLeft = left;
+  for(var j = 0; j < cards.length; j++) cards[j].classList.toggle("on", j === i);
+  nutriNavState();
 }
 function nutriStep(dir){ nutriGo(nutriCurrent() + dir); }
-document.getElementById("nutriPrev").addEventListener("click", function(){ nutriStep(-1); });
-document.getElementById("nutriNext").addEventListener("click", function(){ nutriStep(1); });
-document.getElementById("nutriRecipes").addEventListener("scroll", nutriNavState);
+document.getElementById("nutriArrowPrev").addEventListener("click", function(){ nutriStep(-1); });
+document.getElementById("nutriArrowNext").addEventListener("click", function(){ nutriStep(1); });
 document.getElementById("nutriX").addEventListener("click", closeNutrition);
 document.getElementById("nutriOk").addEventListener("click", closeNutrition);
 document.getElementById("nutriDetailX").addEventListener("click", closeNutrition);
