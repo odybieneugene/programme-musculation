@@ -342,6 +342,36 @@ header h1,header p{display:none}
 /* ---------- Illustrations des séances ---------- */
 .sesshero{margin:0 -16px;background:#12141a;overflow:hidden;padding-top:env(safe-area-inset-top)}
 .sesshero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+/* ---------- Séances terminées sur l’accueil ---------- */
+#lastSess{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 10px;border-radius:16px;background:#111a17;border:1px solid #2c6b53;box-shadow:inset 3px 0 0 #2c6b53}
+#lastSess[hidden]{display:none}
+.lsmain{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:none;background:transparent;color:var(--txt);font-family:inherit;text-align:left;padding:2px 0;cursor:pointer}
+.lsdot{width:9px;height:9px;border-radius:50%;background:#68d6a8;box-shadow:0 0 0 4px rgba(104,214,168,.12);flex:0 0 9px}
+.lstext{min-width:0}
+.lsmain b{display:block;font-size:14px;line-height:1.15;font-weight:900}
+.lsmain small{display:block;margin-top:2px;color:var(--muted);font-size:11px;font-weight:600}
+.lschips{display:flex;gap:6px;flex:0 0 auto}
+.sschip{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:#1a1e26;border:1px solid #2d3340;color:#6f7888;font-family:inherit;font-size:14px;font-weight:800}
+button.sschip{cursor:pointer}
+.sschip.done{background:#21493a;border-color:#3a8c6e;color:#c9f7e1;font-weight:900}
+button.sschip.done:active{transform:scale(.96)}
+/* ---------- Résumé d’une séance passée ---------- */
+body.ssopen{overflow:hidden}
+#sessSum{position:fixed;inset:0;z-index:112;background:rgba(6,8,12,.88);backdrop-filter:blur(10px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+#sessSum[hidden]{display:none}
+.ssbox{max-width:460px;margin:0 auto;background:#101319;border:1px solid #2b303b;border-radius:24px;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.55)}
+.sshead{display:flex;align-items:center;gap:12px;padding:18px 18px 14px}
+.ssbadge{width:46px;height:46px;border-radius:14px;background:#21493a;border:1px solid #3a8c6e;color:#c9f7e1;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;flex:0 0 46px}
+.sshead h3{margin:0;font-size:19px;line-height:1.15}
+.sshead p{margin:3px 0 0;color:var(--muted);font-size:12px;font-weight:600}
+.ssx{margin-left:auto;border:none;background:#202530;color:var(--txt);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:0 0 34px;display:flex;align-items:center;justify-content:center}
+.ssbody{padding:0 18px 18px}
+.sslist{border-top:1px solid var(--line)}
+.ssrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ssrow span{color:#c9cfda}
+.ssrow b{color:#fff;font-weight:700;text-align:right}
+.ssempty{padding:14px 0;color:var(--muted);font-size:13px}
+.ssclose{margin-top:16px}
 </style>
 </head>
 <body>
@@ -361,6 +391,12 @@ header h1,header p{display:none}
 <main class="wrap">
 <section class="view active" id="view-accueil">
   <div class="hello" id="hello" hidden></div>
+  <div id="lastSess" hidden>
+    <button class="lsmain" id="lsLast" type="button" aria-label="Voir le résumé de la dernière séance">
+      <span class="lsdot"></span><span class="lstext"><b id="lsTitle"></b><small id="lsDate"></small></span>
+    </button>
+    <div class="lschips" id="lsChips"></div>
+  </div>
   <section class="hnutri" id="homeNutri" hidden>
     <h2>Après votre séance</h2>
     <div class="hrecipes" id="homeRecipes"></div>
@@ -492,6 +528,12 @@ header h1,header p{display:none}
       <button class="btn full" id="nutriDetailClose" type="button">Fermer</button>
       <p class="ndisc">Conseils généraux, à adapter selon votre santé.</p>
     </div>
+  </div>
+</div>
+<div id="sessSum" hidden role="dialog" aria-modal="true" aria-labelledby="ssTitle">
+  <div class="ssbox">
+    <div class="sshead"><span class="ssbadge" id="ssBadge"></span><div><h3 id="ssTitle"></h3><p id="ssSub"></p></div><button class="ssx" id="ssX" type="button" aria-label="Fermer">×</button></div>
+    <div class="ssbody"><div class="sslist" id="ssList"></div><button class="btn full ssclose" id="ssClose" type="button">Fermer</button></div>
   </div>
 </div>
 <div id="wizard" class="wiz" hidden role="dialog" aria-modal="true">
@@ -933,8 +975,38 @@ function renderHomeNutrition(){
   }).join("");
   Array.prototype.forEach.call(wrap.querySelectorAll(".hrecipe"), function(b){ b.onclick = function(){ openNutrition(st.history[st.history.length - 1]); showRecipe(+b.getAttribute("data-rec")); }; });
 }
+function renderHomeSessions(){
+  var box = document.getElementById("lastSess"); if(!box) return;
+  if(!st.history.length){ box.hidden = true; return; }
+  var lastI = st.history.length - 1, last = st.history[lastI];
+  box.hidden = false;
+  document.getElementById("lsTitle").textContent = (LBL[last.type] || "Séance") + " terminée";
+  document.getElementById("lsDate").textContent = frDate(last.date);
+  document.getElementById("lsLast").onclick = function(){ openSessSum(lastI); };
+  var latest = {};
+  for(var i = 0; i < st.history.length; i++){ if(LBL[st.history[i].type]) latest[st.history[i].type] = i; }
+  var chips = ["A","B","P"].map(function(t){
+    if(latest[t] === undefined) return '<span class="sschip" aria-label="' + esc(LBL[t]) + ' non terminée">' + t + '</span>';
+    return '<button type="button" class="sschip done" data-h="' + latest[t] + '" aria-label="Voir le résumé de ' + esc(LBL[t]) + '">' + t + '</button>';
+  }).join("");
+  document.getElementById("lsChips").innerHTML = chips;
+  Array.prototype.forEach.call(document.querySelectorAll("#lsChips .sschip.done"), function(b){ b.onclick = function(){ openSessSum(+b.getAttribute("data-h")); }; });
+}
+function openSessSum(i){
+  var it = st.history[i]; if(!it) return;
+  var entries = it.entries || {}, lines = "";
+  for(var k in entries){ var ex = exById(k), en = entries[k]; if(ex) lines += '<div class="ssrow"><span>' + esc(ex.name) + '</span><b>' + esc(describe(ex, en)) + '</b></div>'; }
+  var done = typeof it.done === "number" ? it.done : Object.keys(entries).length;
+  var total = it.total || EX.filter(function(e){ return e.s === it.type; }).length;
+  document.getElementById("ssBadge").textContent = it.type;
+  document.getElementById("ssTitle").textContent = LBL[it.type] || "Séance";
+  document.getElementById("ssSub").textContent = frDate(it.date) + " · " + done + (total ? "/" + total : "") + " exercice" + (done > 1 ? "s" : "");
+  document.getElementById("ssList").innerHTML = lines || '<div class="ssempty">Aucun détail enregistré pour cette séance.</div>';
+  var box = document.getElementById("sessSum"); box.hidden = false; box.scrollTop = 0; document.body.classList.add("ssopen");
+}
+function closeSessSum(){ var box = document.getElementById("sessSum"); if(!box) return; box.hidden = true; document.body.classList.remove("ssopen"); }
 function renderHome(){
-  renderHomeNutrition(); renderSave(); renderHello(); renderProfileCard(); renderDeco();
+  renderHomeNutrition(); renderHomeSessions(); renderSave(); renderHello(); renderProfileCard(); renderDeco();
   var n = weekNum(), s = weekSessions().length, t = nextType();
   var wl = document.getElementById("weekLabel"), wc = document.getElementById("weekCount"), wb = document.getElementById("weekBar"), ch = document.getElementById("heroChips");
   if(!st.start){
@@ -1080,6 +1152,10 @@ document.getElementById("nutriBack").addEventListener("click", nutriHomeView);
 document.getElementById("nutri").addEventListener("click", function(ev){ if(ev.target === this) closeNutrition(); });
 document.addEventListener("keydown", function(ev){ var b = document.getElementById("nutri"); if(ev.key === "Escape" && b && !b.hidden) closeNutrition(); });
 var showNutriBtn = document.getElementById("showNutri"); if(showNutriBtn) showNutriBtn.addEventListener("click", function(){ if(st.history.length) openNutrition(st.history[st.history.length - 1]); });
+document.getElementById("ssX").addEventListener("click", closeSessSum);
+document.getElementById("ssClose").addEventListener("click", closeSessSum);
+document.getElementById("sessSum").addEventListener("click", function(ev){ if(ev.target === this) closeSessSum(); });
+document.addEventListener("keydown", function(ev){ var b = document.getElementById("sessSum"); if(ev.key === "Escape" && b && !b.hidden) closeSessSum(); });
 function validate(type){
   var list = EX.filter(function(e){ return e.s === type; });
   var done = list.filter(function(e){ return st.checks[e.id]; }).length;
