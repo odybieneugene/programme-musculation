@@ -243,6 +243,35 @@ body.wizopen{overflow:hidden}
 .sumcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin-bottom:4px}
 .sumcard .mini span{color:var(--muted)}
 .sumcard .mini b{color:var(--txt);font-weight:700;font-size:13.5px;text-align:right}
+
+/* ---------- Conseils nutrition après séance ---------- */
+#nutri{position:fixed;inset:0;z-index:110;background:rgba(7,9,13,.86);backdrop-filter:blur(8px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom))}
+#nutri[hidden]{display:none}
+.nutribox{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 20px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.nutrihead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.nutrihead h3{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.nutrihead .x{border:1px solid var(--line);background:#212631;color:var(--txt);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;flex:0 0 36px}
+.nutri .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);font-weight:800;margin-bottom:6px}
+.nutri .lead{margin:0 0 16px;color:#c9cfda;font-size:14.5px;line-height:1.5}
+.nutri .ntip{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:#eef1f6}
+.nutri .ntip:first-of-type{border-top:none}
+.nutri .ntip .dot{flex:0 0 24px;height:24px;border-radius:8px;background:#242936;color:var(--acc);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.nutri .nsec{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:22px 0 10px}
+.nutri details.rec{background:#171a21;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.nutri details.rec summary{cursor:pointer;list-style:none;padding:14px 15px;font-weight:800;font-size:15px;line-height:1.35;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.nutri details.rec summary::-webkit-details-marker{display:none}
+.nutri details.rec summary small{display:block;color:var(--acc2);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.nutri details.rec summary .plus{color:var(--acc);font-size:20px;line-height:1;flex:0 0 auto;transition:transform .15s}
+.nutri details.rec[open] summary .plus{transform:rotate(45deg)}
+.nutri .recbody{padding:0 15px 15px;border-top:1px solid var(--line)}
+.nutri .recbody p{margin:12px 0 0;color:#c9cfda;font-size:13.5px;line-height:1.5}
+.nutri .recbody ul{margin:8px 0 0;padding-left:20px;color:#e7ebf2;font-size:13.5px;line-height:1.55}
+.nutri .recwhy{margin-top:11px;padding:9px 11px;border-radius:12px;background:#2a1b16;color:#ffd8c8;font-size:13px;line-height:1.45}
+.nutri .next{margin-top:18px;padding:13px 14px;border-radius:14px;background:#1d222c;border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:#e8ecf3}
+.nutri .disc{margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.nutri .acts{display:flex;gap:10px;margin-top:16px}
+.nutri .acts .btn{flex:1}
+body.nutriopen{overflow:hidden}
 </style>
 </head>
 <body>
@@ -313,6 +342,7 @@ body.wizopen{overflow:hidden}
     <div class="mini"><span>Protéines</span><b>1,6 à 2 g / kg de poids</b></div>
     <div class="mini"><span>Sommeil</span><b>7 à 8 h</b></div>
     <p style="margin-top:10px;font-size:13px;color:var(--muted)">Optionnel mais utile : créatine, 3 à 5 g par jour. Aucun autre complément n’est nécessaire.</p>
+    <button class="btn ghost full" id="showNutri" style="margin-top:14px" hidden>Voir mes conseils d’après-séance</button>
   </div>
 </section>
 
@@ -375,6 +405,19 @@ body.wizopen{overflow:hidden}
   <button data-view="B"><span class="ic">B</span>Séance B</button>
   <button data-view="suivi"><span class="ic">▤</span>Suivi</button>
 </div></nav>
+
+<div id="nutri" hidden role="dialog" aria-modal="true" aria-labelledby="nutriTitle">
+  <div class="nutribox">
+    <div class="nutrihead"><div><div class="kicker" id="nutriKick"></div><h3 id="nutriTitle"></h3></div><button class="x" id="nutriX" type="button" aria-label="Fermer">×</button></div>
+    <p class="lead" id="nutriLead"></p>
+    <div id="nutriTips"></div>
+    <div class="nsec">Recettes en attendant la prochaine séance</div>
+    <div id="nutriRecipes"></div>
+    <div class="next" id="nutriNext"></div>
+    <p class="disc">Conseils généraux, sans avis médical personnalisé : adaptez selon vos allergies, votre appétit et votre état de santé.</p>
+    <div class="acts"><button class="btn" id="nutriOk" type="button">Fermer</button></div>
+  </div>
+</div>
 
 <div id="wizard" class="wiz" hidden role="dialog" aria-modal="true">
   <div class="wizbox">
@@ -805,6 +848,7 @@ function renderSave(){
   document.getElementById("saveTxt").textContent = st.dirty > 1 ? st.dirty + " séances à sauvegarder" : "1 séance à sauvegarder";
 }
 function renderHome(){
+  var snb = document.getElementById("showNutri"); if(snb) snb.hidden = !st.history.length;
   renderSave(); renderHello(); renderProfileCard(); renderDeco();
   var n = weekNum(), s = weekSessions().length, t = nextType();
   var wl = document.getElementById("weekLabel"), wc = document.getElementById("weekCount"), wb = document.getElementById("weekBar"), ch = document.getElementById("heroChips");
@@ -869,6 +913,38 @@ function updateVal(type){
   b.textContent = "Valider la " + name + (done < list.length ? "  (" + done + "/" + list.length + ")" : "");
 }
 
+
+// ---------- Conseils nutrition après la séance
+var NUTRI = {"muscle":{"title":"Bien nourrir le muscle","lead":"Votre séance est faite. Dans les heures qui viennent, l’objectif est simple : assez de protéines pour réparer, assez de glucides pour recharger.","tips":["Ajoutez 200 à 300 kcal par jour à votre alimentation habituelle : un gain lent se construit avec un léger surplus, pas avec un gros festin.","Visez 1,6 à 2 g de protéines par kg de poids et par jour : œufs, volaille, poisson, fromage blanc, skyr, légumineuses.","Placez des glucides autour de la séance (pain complet, riz, pâtes, pommes de terre) et buvez 1,5 à 2 L d’eau par jour."],"recipes":[{"name":"Poulet, riz et brocolis express","time":"20 min","why":"Protéines complètes + glucides : le classique de la récupération.","ing":["150 g de filet de poulet","70 g de riz basmati sec","150 g de brocolis","1 c. à soupe d’huile d’olive","Jus de citron, sel, poivre, paprika"],"step":"Faites cuire le riz. Faites cuire les brocolis 5 minutes à la vapeur. Saisissez le poulet coupé en dés 8 à 10 minutes à la poêle avec l’huile et le paprika. Réunissez le tout et arrosez de citron."},{"name":"Skyr, avoine et banane","time":"5 min","why":"Un repas ou une collation rapide, riche en protéines et en glucides.","ing":["200 g de skyr nature","40 g de flocons d’avoine","1 banane","10 g d’amandes concassées","Un peu de cannelle (facultatif)"],"step":"Mélangez le skyr et les flocons d’avoine. Ajoutez la banane en rondelles, les amandes et la cannelle."}]},"perte":{"title":"Soutenir la perte de poids","lead":"Votre séance est faite. Pour progresser sans perdre du muscle : un déficit modéré, beaucoup de protéines et de la régularité.","tips":["Créez un déficit doux de 300 à 500 kcal par jour : l’objectif est de perdre 0,3 à 0,7 kg par semaine, pas de sauter des repas.","Gardez 1,6 à 2 g de protéines par kg de poids et par jour, à chaque repas si possible : cela protège le muscle et coupe la faim.","Remplissez la moitié de l’assiette de légumes, gardez des féculents autour de la séance, et buvez de l’eau avant d’avoir soif."],"recipes":[{"name":"Bol skyr et fruits rouges","time":"5 min","why":"Rassasiant, riche en protéines, parfait en fin de journée ou après la séance.","ing":["200 g de skyr nature","100 g de fruits rouges","30 g de flocons d’avoine","10 g d’amandes","1 c. à café de graines de chia (facultatif)"],"step":"Versez le skyr dans un bol. Ajoutez les flocons d’avoine, les fruits rouges, les amandes et les graines de chia."},{"name":"Salade de lentilles, thon et œuf dur","time":"15 min","why":"Fibres, protéines et minéraux pour tenir jusqu’au prochain repas.","ing":["150 g de lentilles cuites","100 g de thon au naturel égoutté","1 œuf dur","100 g de tomates cerises","1/2 concombre","1 c. à soupe d’huile d’olive, citron, moutarde"],"step":"Mélangez les lentilles, le thon, les tomates et le concombre. Ajoutez l’œuf coupé en quartiers. Fouettez l’huile, le citron et la moutarde, puis versez sur la salade."}]},"force":{"title":"Donner du carburant à la force","lead":"Votre séance est faite. Pour soulever lourd la prochaine fois, votre corps a besoin d’énergie et de protéines régulières.","tips":["Ne réduisez pas trop les calories : gardez un apport proche de vos besoins, avec un petit surplus de 100 à 200 kcal les jours de séance si votre poids est stable.","Visez 1,6 à 2 g de protéines par kg de poids et par jour, réparties sur 3 à 4 prises.","Mettez des glucides 1 à 2 h avant la séance (pain, riz, pâtes, fruit) et gardez une bonne hydratation."],"recipes":[{"name":"Pâtes au bœuf et à la tomate","time":"20 min","why":"Glucides et protéines : un vrai repas de récupération pour un entraînement exigeant.","ing":["80 g de pâtes complètes sèches","120 g de bœuf haché 5 %","150 g de sauce tomate","1/2 oignon","1 c. à soupe d’huile d’olive","Origan, sel, poivre"],"step":"Faites cuire les pâtes. Faites revenir l’oignon dans l’huile, ajoutez le bœuf puis la sauce tomate et l’origan. Laissez mijoter 8 minutes et mélangez aux pâtes."},{"name":"Pain complet, sardines et avocat","time":"8 min","why":"Rapide, dense en énergie et riche en protéines et en bons lipides.","ing":["2 tranches de pain complet","1 boîte de sardines à l’huile égouttées","1/2 avocat","1 tomate","Jus de citron, poivre"],"step":"Faites griller le pain. Écrasez l’avocat avec le citron et le poivre, étalez-le sur le pain. Ajoutez les sardines et la tomate en rondelles."}]},"forme":{"title":"Bien manger pour rester en forme","lead":"Votre séance est faite. Pas besoin de compter partout : une assiette équilibrée et une routine régulière suffisent souvent.","tips":["Composez une assiette simple : la moitié de légumes ou de fruits, un quart de protéines, un quart de féculents complets.","Buvez 1,5 à 2 L d’eau par jour et limitez les boissons sucrées ; gardez les féculents autour de l’activité physique.","Misez sur la régularité plutôt que la perfection : 3 repas simples et variés valent mieux qu’un régime strict abandonné."],"recipes":[{"name":"Assiette poulet, quinoa et légumes rôtis","time":"30 min","why":"Une assiette complète : protéines, féculents complets et légumes.","ing":["120 g de filet de poulet","60 g de quinoa sec","1 courgette","1 poivron","1 carotte","1 c. à soupe d’huile d’olive","Herbes de Provence"],"step":"Préchauffez le four à 200 °C. Coupez les légumes, mélangez-les avec l’huile et les herbes, puis enfournez 25 minutes. Faites cuire le quinoa et le poulet à la poêle. Servez le tout ensemble."},{"name":"Poêlée pois chiches, courgettes et feta","time":"15 min","why":"Végétarien, rassasiant et prêt rapidement.","ing":["150 g de pois chiches cuits et égouttés","1 courgette","80 g de feta","1 tomate","1 c. à soupe d’huile d’olive","Ail, paprika"],"step":"Faites revenir la courgette coupée en dés dans l’huile avec l’ail et le paprika, 6 à 8 minutes. Ajoutez les pois chiches et la tomate, faites chauffer 3 minutes, puis émiettez la feta par-dessus."}]}};
+function openNutrition(h){
+  var box = document.getElementById("nutri"); if(!box) return;
+  if(!h) h = st.history[st.history.length - 1];
+  var g = st.profile && NUTRI[st.profile.goal] ? st.profile.goal : "muscle";
+  var n = NUTRI[g];
+  document.getElementById("nutriKick").textContent = h && LBL[h.type] ? LBL[h.type] + " terminée" : "Après la séance";
+  document.getElementById("nutriTitle").textContent = n.title;
+  document.getElementById("nutriLead").textContent = n.lead;
+  document.getElementById("nutriTips").innerHTML = n.tips.map(function(t, i){ return '<div class="ntip"><span class="dot">' + (i + 1) + '</span><span>' + esc(t) + '</span></div>'; }).join("");
+  document.getElementById("nutriRecipes").innerHTML = n.recipes.map(function(r){
+    return '<details class="rec"><summary><span>' + esc(r.name) + '<small>' + esc(r.time) + '</small></span><span class="plus">＋</span></summary><div class="recbody"><div class="recwhy">' + esc(r.why) + '</div><ul>' + r.ing.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p><b>Préparation :</b> ' + esc(r.step) + '</p></div></details>';
+  }).join("");
+  var nt = nextType();
+  document.getElementById("nutriNext").innerHTML = '<b>En attendant votre prochaine séance :</b> ' + esc(LBL[nt] || "prochaine séance") + '. Laissez au moins une journée de repos entre deux séances, continuez à boire de l’eau et gardez un repas riche en protéines après chaque entraînement.';
+  box.hidden = false;
+  document.body.classList.add("nutriopen");
+  box.scrollTop = 0;
+}
+function closeNutrition(){
+  var box = document.getElementById("nutri"); if(!box) return;
+  box.hidden = true;
+  document.body.classList.remove("nutriopen");
+}
+document.getElementById("nutriX").addEventListener("click", closeNutrition);
+document.getElementById("nutriOk").addEventListener("click", closeNutrition);
+document.getElementById("nutri").addEventListener("click", function(ev){ if(ev.target === this) closeNutrition(); });
+document.addEventListener("keydown", function(ev){ var b = document.getElementById("nutri"); if(ev.key === "Escape" && b && !b.hidden) closeNutrition(); });
+document.getElementById("showNutri").addEventListener("click", function(){ if(st.history.length) openNutrition(st.history[st.history.length - 1]); });
+
 function validate(type){
   var list = EX.filter(function(e){ return e.s === type; });
   var done = list.filter(function(e){ return st.checks[e.id]; }).length;
@@ -889,6 +965,7 @@ function validate(type){
   stopTimer(); go("accueil");
   var pn = st.profile ? st.profile.name : ""; var wt = targetDays();
   toast((pn ? "Bravo " + pn + " ! " : "") + LBL[type] + " enregistrée. " + w + " séance" + (w>1?"s":"") + " cette semaine." + (pn && w >= wt ? " Semaine tenue, " + pn + " !" : ""));
+  openNutrition(st.history[st.history.length - 1]);
 }
 
 function renderSuivi(){
