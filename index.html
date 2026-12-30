@@ -707,13 +707,52 @@ var CAT = {
 };
 // Mêmes muscles que l’exercice prévu, avec toujours au moins une option sans machine (nm).
 // (pec, pull, curlb et trip ne sont plus proposés, mais restent lisibles dans l’historique.)
+function goalBaseEx(id, s, sets, reps, rest, sec){
+  for(var i=0;i<EX.length;i++) if(EX[i].id === id) return Object.assign({}, EX[i], {s:s, sets:sets, reps:reps, rest:rest, sec:sec});
+  throw new Error("Exercice introuvable : " + id);
+}
+function goalCatEx(id, s, sets, reps, rest, sec){
+  if(!CAT[id]) throw new Error("Variante introuvable : " + id);
+  return Object.assign({id:id, s:s, img:id, sets:sets, reps:reps, rest:rest, sec:sec}, CAT[id]);
+}
+var P_TEMPLATE = EX.filter(function(e){ return e.s === "P"; }).map(function(e){ return Object.assign({}, e); });
+// Quatre programmes A/B/C distincts, construits autour du même objectif de 3 séances full body par semaine.
+var GOAL_EX = {
+  muscle: EX.slice(),
+  perte: [
+    goalCatEx("goblet","A","3","12-15","45 s",45), goalCatEx("pompes","A","3","10-15","45 s",45), goalCatEx("rowp","A","3","12-15","45 s",45), goalCatEx("epd","A","3","12-15","45 s",45), goalCatEx("fentes","A","3","12-15","45 s",45), goalCatEx("crs","A","3","15-20","30 s",30),
+    goalCatEx("smithsq","B","3","12-15","60 s",60), goalCatEx("dhalt","B","3","12-15","60 s",60), goalCatEx("tracn","B","3","10-12","60 s",60), goalCatEx("glis","B","3","12-15","60 s",60), goalCatEx("latp","B","3","15-20","45 s",45), goalCatEx("pbent","B","3","15-20","45 s",45),
+    goalBaseEx("a1","C","3","15-20","45 s",45), goalCatEx("pec","C","3","12-15","45 s",45), goalCatEx("rowm","C","3","12-15","45 s",45), goalCatEx("epm","C","3","12-15","45 s",45), goalCatEx("curla","C","3","15-20","45 s",45), goalCatEx("gen","C","3","15-20","45 s",45)
+  ].concat(P_TEMPLATE),
+  force: [
+    goalCatEx("smithsq","A","3","4-6","2 min 30",150), goalCatEx("smithb","A","3","4-6","2 min 30",150), goalCatEx("rowm","A","3","6-8","2 min",120), goalCatEx("sdtr","A","3","6-8","2 min",120), goalCatEx("epm","A","3","6-8","90 s",90), goalCatEx("gen","A","3","10-12","60 s",60),
+    goalCatEx("fentes","B","3","6-8","2 min",120), goalCatEx("dhalt","B","3","5-6","2 min 30",150), goalCatEx("tract","B","3","4-6","2 min 30",150), goalCatEx("rowh","B","3","6-8","90 s",90), goalCatEx("dbar","B","3","6-8","90 s",90), goalCatEx("curlb","B","3","8-10","60 s",60),
+    goalBaseEx("a1","C","3","6-8","2 min",120), goalCatEx("eps","C","3","6-8","2 min",120), goalCatEx("rowp","C","3","6-8","2 min",120), goalCatEx("curla","C","3","8-10","90 s",90), goalCatEx("trip","C","3","8-10","60 s",60), goalCatEx("pbent","C","3","12-15","60 s",60)
+  ].concat(P_TEMPLATE),
+  forme: [
+    goalCatEx("goblet","A","3","10-12","60 s",60), goalCatEx("dhalt","A","3","10-12","60 s",60), goalCatEx("rowm","A","3","10-12","60 s",60), goalCatEx("latm","A","3","12-15","45 s",45), goalCatEx("curlc","A","3","12-15","45 s",45), goalCatEx("crs","A","3","12-15","45 s",45),
+    goalCatEx("fentes","B","3","10-12","60 s",60), goalCatEx("pec","B","3","10-12","60 s",60), goalCatEx("rowh","B","3","10-12","60 s",60), goalCatEx("epm","B","3","10-12","60 s",60), goalCatEx("glis","B","3","10-12","60 s",60), goalCatEx("gen","B","3","12-15","45 s",45),
+    goalBaseEx("a1","C","3","10-12","60 s",60), goalCatEx("smithb","C","3","10-12","60 s",60), goalCatEx("tract","C","3","8-12","60 s",60), goalCatEx("sdtr","C","3","10-12","60 s",60), goalCatEx("trip","C","3","12-15","45 s",45), goalCatEx("pbent","C","3","12-15","45 s",45)
+  ].concat(P_TEMPLATE)
+};
 var SWAP = {
   a1:["goblet","fentes","smithsq"], a2:["dhalt","pompes","smithb"], a3:["tracb","tracn","rowh","tract"], a4:["elat","latp","latm"], a5:["ecurl","curlc"],
   b1:["goblet","fentes","a1"], b2:["epd","pike","epm","eps"], b3:["rowh","rowp","rowm"], b4:["glis","sdtr","curla"], b5:["pserr","dbar"], b6:["crs","pbent","gen"],
   c1:["goblet","smithsq"], c2:["pec","pompes","smithb"], c3:["tracb","rowp","rowm"], c4:["glis","curla"], c5:["pserr","dbar"], c6:["crs","gen"],
   p1:["goblet","fentes"], p2:["tracn","rowh","tract"], p3:["pompes","dhalt"]
 };
-var ALLX = EX.concat(Object.keys(CAT).map(function(id){ return Object.assign({id:id, s:"X", sets:"3", reps:"8-12"}, CAT[id]); }));
+var ALL_DEFS = [];
+["muscle","perte","force","forme"].forEach(function(g){ GOAL_EX[g].forEach(function(e){ if(!ALL_DEFS.some(function(x){ return x.id === e.id; })) ALL_DEFS.push(e); }); });
+var ALLX = ALL_DEFS.concat(Object.keys(CAT).map(function(id){ return Object.assign({id:id, s:"X", sets:"3", reps:"8-12"}, CAT[id]); }));
+Object.assign(SWAP, {
+  goblet:["fentes","smithsq"], fentes:["goblet","smithsq"], smithsq:["goblet","fentes"],
+  dhalt:["pec","pompes","smithb"], pompes:["dhalt","pec","smithb"], pec:["dhalt","pompes"], smithb:["dhalt","pompes","pec"],
+  tract:["tracb","tracn","rowm","rowh"], tracn:["tract","tracb","rowh"], tracb:["tract","tracn","rowh"],
+  rowm:["rowh","rowp","tract"], rowh:["rowp","rowm","tract"], rowp:["rowh","rowm","tract"],
+  latp:["latm","elat"], latm:["latp","elat"], epd:["epm","eps","dhalt"], epm:["epd","eps","dhalt"], eps:["epd","epm","dhalt"],
+  sdtr:["glis","curla"], glis:["curla","sdtr"], curla:["glis","sdtr"], curlc:["curlb","ecurl"], curlb:["curlc","ecurl"],
+  trip:["pserr","dbar"], dbar:["pserr","trip"], crs:["gen","pbent"], gen:["crs","pbent"], pbent:["crs","gen"]
+});
 function exById(id){ for(var i=0;i<ALLX.length;i++){ if(ALLX[i].id === id) return ALLX[i]; } return null; }
 // Aménagements du jour : remplacements et ordre, par type de séance
 function started(type){ return EX.some(function(e){ var d = st.draft[e.id]; return e.s === type && (st.checks[e.id] || (d && (d.kg || d.reps || (d.sets && d.sets.some(function(x){ return x.ok; }))))); }); }
@@ -1583,9 +1622,9 @@ var LEVELLBL = {debutant:"Débutant", intermediaire:"Intermédiaire", avance:"Av
 var EQUIPLBL = {salle:"Salle de sport", maison:"Haltères à la maison"};
 var TIPS = {
   muscle: "Objectif muscle : des séries de 8 à 15 répétitions, une charge qui monte dès que le haut de la fourchette est atteint. Ajoutez +200 à 300 kcal par jour et 1,6 à 2 g de protéines par kg : le muscle se construit aussi à table et au lit.",
-  perte: "Objectif minceur : des séries de 12 à 15 répétitions et des repos courts, de 45 s à 1 min. Ajoutez 7 000 à 8 000 pas par jour et un léger déficit calorique, sans jamais sauter de repas avant la séance.",
-  force: "Objectif force : des séries lourdes de 5 à 8 répétitions et des repos longs, de 2 à 2 min 30. Chargez tant que la technique reste propre, jamais jusqu’à l’échec.",
-  forme: "Objectif forme : des séries de 10 à 12 répétitions, repos de 90 s. Le meilleur programme est celui que vous tenez : la régularité avant l’intensité."
+  perte: "Objectif minceur : des séries en circuit de 10 à 20 répétitions et des repos de 30 s à 1 min. Ajoutez 7 000 à 8 000 pas par jour et un léger déficit calorique, sans jamais sauter de repas avant la séance.",
+  force: "Objectif force : des séries lourdes de 4 à 8 répétitions et des repos de 1 min à 2 min 30. Chargez tant que la technique reste propre, jamais jusqu’à l’échec.",
+  forme: "Objectif forme : des séries de 10 à 15 répétitions, repos de 45 à 60 s. Le meilleur programme est celui que vous tenez : la régularité avant l’intensité."
 };
 // Adaptation des répétitions et des repos selon l’objectif (les séries dépendent du niveau)
 var TUNE = {
@@ -1602,27 +1641,27 @@ var TUNE = {
 var BASE_EX = EX.map(function(e){ return {sets:e.sets, reps:e.reps, rest:e.rest, sec:e.sec}; });
 function targetDays(){ return st.profile && +st.profile.days === 4 ? 4 : 3; }
 function applyProgram(){
-  EX.forEach(function(e, i){
-    var b = BASE_EX[i];
-    e.sets = b.sets; e.reps = b.reps; e.rest = b.rest; e.sec = b.sec;
-    var p = st.profile; if(!p || e.s === "P") return;
-    var tu = TUNE[p.goal] && TUNE[p.goal][e.id];
-    if(tu){ e.reps = tu[0]; e.rest = tu[1]; e.sec = tu[2]; }
+  var p = st.profile;
+  var g = p && p.goal && GOAL_EX[p.goal] ? p.goal : "muscle";
+  EX = GOAL_EX[g].map(function(e){ return Object.assign({}, e); });
+  if(!p) return;
+  EX.forEach(function(e){
+    if(e.s === "P") return;
     if(p.level === "debutant") e.sets = "2";
     else if(p.level === "avance" && !timed(e)) e.sets = "4";
   });
 }
 // Variantes aux haltères quand on s’entraîne à la maison
-var HOME_ALT = {a1:"fentes", a2:"dhalt", a3:"rowh", b1:"goblet", b2:"epd", b3:"rowp", b4:"sdtr", b5:"pserr", b6:"crs", c1:"fentes", c2:"dhalt", c3:"rowh", c4:"sdtr", c5:"pserr", c6:"pbent", p1:"goblet", p2:"rowh", p3:"dhalt"};
+var HOME_ALT = {a1:"goblet", a2:"dhalt", a3:"rowh", a4:"elat", a5:"ecurl", b1:"goblet", b2:"epd", b3:"rowp", b4:"glis", b5:"pserr", b6:"crs", c1:"fentes", c2:"dhalt", c3:"rowh", c4:"sdtr", c5:"pserr", c6:"pbent", goblet:"goblet", fentes:"fentes", pompes:"pompes", dhalt:"dhalt", rowp:"rowp", epd:"epd", crs:"crs", tracn:"tracn", glis:"glis", latp:"elat", pbent:"pbent", pec:"pompes", rowm:"rowp", epm:"epd", curla:"glis", gen:"gen", smithsq:"goblet", smithb:"dhalt", tract:"tracn", sdtr:"sdtr", latm:"elat", curlc:"ecurl", trip:"pserr", eps:"epd", rowh:"rowh", dbar:"pserr", curlb:"curlc", p1:"goblet", p2:"rowh", p3:"dhalt"};
 function defAlt(e){ return st.profile && st.profile.equip === "maison" ? (HOME_ALT[e.id] || null) : null; }
 function cleanName(v){
   v = String(v || "").replace(/[\s]+/g, " ").trim().slice(0, 24);
   return v ? v.charAt(0).toUpperCase() + v.slice(1) : "";
 }
 function detailLine(g){
-  if(g === "force") return "Séries lourdes de 5 à 8 répétitions · repos 2 à 2 min 30";
-  if(g === "perte") return "Séries de 12 à 15 répétitions · repos 45 s à 1 min";
-  if(g === "forme") return "Séries de 10 à 12 répétitions · repos 90 s";
+  if(g === "force") return "Séries lourdes de 4 à 8 répétitions · repos 1 min à 2 min 30";
+  if(g === "perte") return "Séries en circuit de 10 à 20 répétitions · repos 30 s à 1 min";
+  if(g === "forme") return "Séries de 10 à 15 répétitions · repos 45 à 60 s";
   return "Séries de 8 à 15 répétitions · repos 60 s à 2 min";
 }
 function profileSummary(p){
