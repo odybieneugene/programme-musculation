@@ -127,6 +127,15 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 .xrow .rest{white-space:nowrap;min-height:42px}
 .xrow.ok .sok{background:var(--ok);border-color:var(--ok);color:#06251a}
 .xbody .note{text-align:left;margin:4px 0 8px}
+.busy{padding:0 14px 12px}
+.busy>button{border:1px solid var(--line);background:none;color:#c9cfda;border-radius:99px;padding:9px 14px;min-height:40px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ex.folded .busy{display:none}
+.bpan{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#10131a}
+.bpan p{padding:10px 13px;font-size:12.5px;color:var(--muted)}
+.bpan button{display:block;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;color:var(--txt);font-family:inherit;padding:12px 13px;font-size:14.5px;font-weight:700;cursor:pointer}
+.bpan button span{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px}
+.bpan .later{color:var(--acc2)}
+.inst{font-size:12.5px;color:var(--acc2);margin-bottom:10px}
 .ramp{font-size:13px;color:#d6dae2;background:#10131a;border:1px dashed #3a4150;border-radius:12px;padding:9px 12px;margin-bottom:12px}
 .ramp b{color:var(--acc2)}
 .srow{display:grid;grid-template-columns:14px 1.2fr 1fr 40px;gap:6px;align-items:center;padding:5px 0}
@@ -200,7 +209,7 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
 <header class="wrap">
   <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 688 150" role="img" aria-label="ObjecFIT"><g transform="translate(0 0)"><g><circle cx="50" cy="50" r="42.5" fill="none" stroke="#f2f1ec" stroke-width="16"/><g fill="#f2f1ec"><rect x="46" y="8" width="8" height="17" rx="2"/><rect x="46" y="75" width="8" height="17" rx="2"/></g><g fill="#ff5a36"><rect x="28" y="45.5" width="44" height="9"/><rect x="30.5" y="32" width="11.5" height="36" rx="3"/><rect x="58" y="32" width="11.5" height="36" rx="3"/><rect x="22" y="40" width="9" height="21" rx="2.5"/><rect x="69" y="40" width="9" height="21" rx="2.5"/></g></g></g><path fill="#f2f1ec" d="M162.43 101.57Q157.14 101.57 152.43 100.21Q147.71 98.86 144 96.5Q140.29 94.14 137.86 91Q135.43 87.86 134.71 84.29L140.14 82.86L138.29 99.86H114V-5.71H140.71V42.29L135 40.43Q135.86 36.57 138.36 33.29Q140.86 30 144.43 27.5Q148 25 152.43 23.64Q156.86 22.29 161.71 22.29Q171.57 22.29 179.07 27.36Q186.57 32.43 190.93 41.43Q195.29 50.43 195.29 62Q195.29 73.57 191 82.5Q186.71 91.43 179.29 96.5Q171.86 101.57 162.43 101.57ZM154.71 79.71Q159.29 79.71 162.5 77.5Q165.71 75.29 167.5 71.36Q169.29 67.43 169.29 62Q169.29 56.43 167.57 52.43Q165.86 48.43 162.57 46.36Q159.29 44.29 154.71 44.29Q150.14 44.29 146.86 46.36Q143.57 48.43 141.79 52.43Q140 56.43 140 62Q140 67.43 141.79 71.36Q143.57 75.29 146.86 77.5Q150.14 79.71 154.71 79.71ZM202 130.71 191.86 110.14Q198.86 110.14 202.64 108.57Q206.43 107 207.86 103Q209.29 99 209.29 91.57V23.86H235.86V97.86Q235.86 109.71 232.07 116.93Q228.29 124.14 220.79 127.43Q213.29 130.71 202 130.71ZM223 9.43Q215.71 9.43 211.71 6.07Q207.71 2.71 207.71 -3.43Q207.71 -9.14 211.79 -12.79Q215.86 -16.43 223 -16.43Q230.14 -16.43 234.21 -13.07Q238.29 -9.71 238.29 -3.43Q238.29 2.29 234.14 5.86Q230 9.43 223 9.43ZM290.86 101.43Q277.86 101.43 268.43 96.36Q259 91.29 253.86 82.36Q248.71 73.43 248.71 62Q248.71 53.43 251.57 46.14Q254.43 38.86 259.57 33.5Q264.71 28.14 271.79 25.21Q278.86 22.29 287.29 22.29Q295.57 22.29 302.36 25.14Q309.14 28 314.07 33.29Q319 38.57 321.64 45.71Q324.29 52.86 324 61.43L323.86 67.43H263.86L260.57 54.14H302.57L300 57V54.29Q300 51.14 298.36 48.79Q296.71 46.43 294 45.14Q291.29 43.86 287.86 43.86Q283 43.86 279.79 45.79Q276.57 47.71 274.86 51.29Q273.14 54.86 273.14 59.86Q273.14 65.57 275.5 69.71Q277.86 73.86 282.5 76.14Q287.14 78.43 293.86 78.43Q298.29 78.43 301.64 77.29Q305 76.14 308.86 73.29L321.14 90.57Q316.14 94.57 311.07 96.93Q306 99.29 301 100.36Q296 101.43 290.86 101.43ZM369.86 101.43Q358.57 101.43 349.64 96.29Q340.71 91.14 335.57 82.21Q330.43 73.29 330.43 61.86Q330.43 50.43 335.57 41.5Q340.71 32.57 349.64 27.43Q358.57 22.29 369.86 22.29Q380.14 22.29 388.79 25.57Q397.43 28.86 402.57 35L388.14 52.14Q386.57 50.14 384.14 48.5Q381.71 46.86 378.79 45.93Q375.86 45 372.29 45Q367.57 45 364 47.14Q360.43 49.29 358.5 53.07Q356.57 56.86 356.57 61.71Q356.57 66.57 358.43 70.29Q360.29 74 363.93 76.29Q367.57 78.57 372.29 78.57Q375.86 78.57 378.79 77.71Q381.71 76.86 384.07 75.29Q386.43 73.71 388.14 71.57L402.57 88.86Q397.29 94.86 388.64 98.14Q380 101.43 369.86 101.43Z"/><path fill="#ff5a36" d="M417.29 100V0H445.57V100ZM430.71 63.57V40.86H482.43V63.57ZM430.71 24.43V0H488V24.43ZM505.29 100V76.86H522.71V23.14H505.29V0H568.29V23.14H551V76.86H568.29V100ZM613.71 100V24.43H583.43V0H673.29V24.43H642V100Z"/></svg>
   <h1>Prendre du muscle,<br>sans lâcher au bout de 3 semaines.</h1>
-  <p>3 séances full body par semaine · 45 à 60 min · 12 semaines</p>
+  <p>3 séances full body par semaine · environ 1 h · 12 semaines</p>
 </header>
 
 <nav class="tabs"><div class="wrap">
@@ -381,7 +390,79 @@ var UP = {
   a4:"prenez l’haltère juste au-dessus (+1 kg)", a5:"prenez l’haltère juste au-dessus (+1 à 2 kg)", b2:"prenez l’haltère juste au-dessus (+1 à 2 kg)",
   b5:"ajoutez 2,5 kg (ou retirez un cran d’assistance)", a6:"visez 5 s de plus par série"
 };
-function exById(id){ for(var i=0;i<EX.length;i++){ if(EX[i].id === id) return EX[i]; } return null; }
+// ---------- Exercices de remplacement. Chacun garde son propre historique.
+var H1 = "prenez l’haltère juste au-dessus (+1 à 2 kg)";
+var CAT = {
+  goblet:{name:"Goblet squat", sub:"Un haltère contre la poitrine", muscles:"Quadriceps · Fessiers", step:2, up:H1, cues:["Haltère tenu à la verticale contre la poitrine, pieds largeur d’épaules.","Descendez entre vos genoux, dos droit, puis remontez en poussant dans tout le pied."], tip:"Gardez les talons au sol."},
+  fentes:{name:"Fentes arrière", sub:"Haltères, répétitions par jambe", muscles:"Quadriceps · Fessiers", step:1, up:H1, cues:["Un haltère dans chaque main, reculez un pied et descendez le genou vers le sol.","Poussez dans le talon avant pour revenir. Finissez une jambe, puis l’autre."], tip:"Le genou avant reste dans l’axe du pied."},
+  smithsq:{name:"Squat à la Smith machine", sub:"Barre guidée", muscles:"Quadriceps · Fessiers", cues:["Barre sur le haut du dos, pieds légèrement en avant de la barre.","Descendez cuisses à l’horizontale si possible, remontez sans verrouiller les genoux."], tip:"Réglez les butées de sécurité avant de commencer."},
+  dhalt:{name:"Développé haltères", sub:"Banc plat", muscles:"Pectoraux · Triceps · Épaules", step:1, up:H1, cues:["Omoplates serrées, haltères au niveau du bas des pectoraux.","Poussez vers le haut en les rapprochant, redescendez lentement."], tip:"Notez le poids d’un seul haltère."},
+  pec:{name:"Pec deck", sub:"Machine butterfly", muscles:"Pectoraux", cues:["Siège réglé pour avoir les poignées à hauteur de poitrine.","Rapprochez les bras en serrant les pectoraux, revenez lentement."], tip:"Coudes légèrement fléchis, sans forcer sur l’ouverture."},
+  pompes:{name:"Pompes", sub:"Poids du corps", muscles:"Pectoraux · Triceps", bw:1, cues:["Mains un peu plus larges que les épaules, corps aligné.","Descendez la poitrine près du sol, puis poussez."], tip:"Trop dur ? Mains sur un banc. Laissez la charge vide."},
+  tract:{name:"Tractions assistées", sub:"Machine à contrepoids", muscles:"Grand dorsal · Biceps", up:"retirez un cran d’assistance", cues:["Mains un peu plus larges que les épaules, genoux sur le support.","Tirez la poitrine vers la barre, redescendez lentement."], tip:"Notez le poids d’assistance : plus il baisse, plus vous progressez."},
+  rowh:{name:"Rowing haltère", sub:"Un bras, appui sur un banc", muscles:"Dos · Biceps", step:1, up:H1, cues:["Une main et un genou sur le banc, dos plat.","Tirez l’haltère vers la hanche, coude près du corps. Finissez un bras, puis l’autre."], tip:"Le buste ne tourne pas."},
+  pull:{name:"Tirage bras tendus", sub:"Poulie haute, barre ou corde", muscles:"Grand dorsal", cues:["Buste légèrement penché, bras presque tendus.","Amenez la barre vers les cuisses, revenez en contrôlant."], tip:"Prenez nettement plus léger qu’au tirage vertical."},
+  latp:{name:"Élévations à la poulie", sub:"Poulie basse, un bras", muscles:"Épaules · deltoïde moyen", step:1, up:"ajoutez le plus petit cran", cues:["Poulie en bas, de profil, poignée dans la main opposée.","Montez le bras jusqu’à l’horizontale, redescendez lentement."], tip:"Finissez un bras, puis l’autre."},
+  latm:{name:"Machine à élévations latérales", sub:"Assis", muscles:"Épaules · deltoïde moyen", up:"ajoutez le plus petit cran", cues:["Coudes contre les coussins, épaules basses.","Montez jusqu’à l’horizontale, redescendez en 3 secondes."], tip:"Ne haussez pas les épaules."},
+  curlc:{name:"Curl à la corde", sub:"Poulie basse", muscles:"Biceps · Avant-bras", cues:["Corde tenue paumes face à face, coudes collés au buste.","Montez vers les épaules, redescendez lentement."], tip:"Le buste reste immobile."},
+  curlb:{name:"Curl barre", sub:"Barre EZ ou droite", muscles:"Biceps", cues:["Mains largeur d’épaules, coudes collés au buste.","Montez la barre sans balancer, contrôlez la descente."], tip:"Comptez le poids total, barre comprise."},
+  epm:{name:"Développé épaules machine", sub:"Assis", muscles:"Épaules · Triceps", cues:["Siège réglé pour avoir les poignées à hauteur d’épaules.","Poussez sans verrouiller les coudes, redescendez lentement."], tip:"Dos plaqué au dossier."},
+  eps:{name:"Développé épaules Smith", sub:"Barre guidée, assis", muscles:"Épaules · Triceps", cues:["Banc presque vertical, barre devant le visage.","Poussez vers le haut, redescendez au niveau du menton."], tip:"Réglez les butées avant de commencer."},
+  rowm:{name:"Rowing machine", sub:"Buste appuyé", muscles:"Dos · Trapèzes moyens", cues:["Poitrine contre le support, bras tendus.","Tirez les coudes en arrière, serrez les omoplates, revenez lentement."], tip:"La poitrine ne décolle pas du support."},
+  curla:{name:"Leg curl assis", sub:"Machine", muscles:"Ischio-jambiers", cues:["Genoux au bord du siège, cuisses bien calées.","Ramenez les talons sous vous, revenez lentement."], tip:"Dos contre le dossier."},
+  sdtr:{name:"Soulevé de terre roumain", sub:"Haltères", muscles:"Ischio-jambiers · Fessiers", step:1, up:H1, cues:["Haltères devant les cuisses, genoux à peine fléchis.","Reculez les hanches dos plat jusqu’à sentir l’étirement, puis remontez."], tip:"Dos toujours plat. Commencez très léger."},
+  trip:{name:"Extension triceps", sub:"Poulie haute, corde ou barre", muscles:"Triceps", cues:["Coudes collés au buste.","Tendez les bras vers le bas, remontez lentement."], tip:"Seuls les avant-bras bougent."},
+  crs:{name:"Crunch au sol", sub:"Poids du corps", muscles:"Grand droit de l’abdomen", bw:1, cues:["Allongé, genoux pliés, mains près des tempes.","Enroulez le haut du dos en expirant, redescendez lentement."], tip:"Ne tirez pas sur la nuque. Laissez la charge vide."},
+  gen:{name:"Relevé de genoux", sub:"Chaise romaine", muscles:"Abdominaux", bw:1, cues:["Avant-bras sur les appuis, dos plaqué.","Montez les genoux vers la poitrine, redescendez sans élan."], tip:"Laissez la charge vide."}
+};
+var SWAP = {
+  a1:["goblet","fentes","smithsq"], a2:["dhalt","pec","pompes"], a3:["tract","rowh","pull"], a4:["latp","latm"], a5:["curlc","curlb"],
+  b1:["goblet","a1","fentes"], b2:["epm","eps"], b3:["rowh","rowm"], b4:["curla","sdtr"], b5:["trip","pompes"], b6:["crs","gen"],
+  p1:["goblet","fentes"], p2:["rowh","tract"], p3:["dhalt","pompes"]
+};
+var ALLX = EX.concat(Object.keys(CAT).map(function(id){ return Object.assign({id:id, s:"X", sets:"3", reps:"8-12"}, CAT[id]); }));
+function exById(id){ for(var i=0;i<ALLX.length;i++){ if(ALLX[i].id === id) return ALLX[i]; } return null; }
+// Aménagements du jour : remplacements et ordre, par type de séance
+function started(type){ return EX.some(function(e){ var d = st.draft[e.id]; return e.s === type && (st.checks[e.id] || (d && (d.kg || d.reps || (d.sets && d.sets.some(function(x){ return x.ok; }))))); }); }
+function plan(type){
+  st.plan = st.plan || {}; var p = st.plan[type];
+  if(p && p.day !== todayISO() && !started(type)){ EX.forEach(function(e){ if(e.s === type) delete st.draft[e.id]; }); p = null; }
+  return p || (st.plan[type] = {day:todayISO(), alt:{}, order:[]});
+}
+function cur(e){ // l’exercice réellement fait à cette place
+  var id = plan(e.s).alt[e.id], v = id && exById(id); if(!v) return e;
+  return Object.assign({}, e, {id:v.id, name:v.name, sub:v.sub, muscles:v.muscles, cues:v.cues, tip:v.tip, img:v.img, step:v.step, up:v.up, bw:v.bw, like:null});
+}
+function ordered(type){
+  var o = plan(type).order, l = EX.filter(function(e){ return e.s === type; });
+  return o.length ? l.sort(function(a, b){ return o.indexOf(a.id) - o.indexOf(b.id); }) : l;
+}
+function busyHtml(e){
+  var v = cur(e), begun = getSets(e).some(function(x){ return x.ok; }), nx = after(e), h = "";
+  if(!begun && SWAP[e.id]){
+    h += "<p>Remplacer par :</p>";
+    [e.id].concat(SWAP[e.id]).forEach(function(id){ var a = exById(id); if(id !== v.id) h += '<button class="swap" data-id="' + e.id + '" data-to="' + id + '">' + a.name + '<span>' + (id === e.id ? "Exercice prévu" : a.sub) + '</span></button>'; });
+  }
+  if(nx) h += '<button class="later" data-id="' + e.id + '">Faire plus tard<span>Passe sous « ' + cur(nx).name + ' »</span></button>';
+  return h || "<p>C’est le dernier exercice restant. Vous pouvez aussi valider la séance sans lui.</p>";
+}
+function after(e){ // prochain exercice pas encore fait, placé dessous
+  var l = ordered(e.s), k = l.indexOf(e);
+  for(var i=k+1;i<l.length;i++) if(!st.checks[l[i].id]) return l[i];
+  return null;
+}
+function swapEx(e, to){
+  var p = plan(e.s); if(to === e.id) delete p.alt[e.id]; else p.alt[e.id] = to;
+  delete st.draft[e.id]; delete st.fold[e.id]; saveSt(); renderLists();
+  document.getElementById("ex-" + e.id).scrollIntoView({block:"start"}); toast(to === e.id ? "Retour à : " + e.name + "." : cur(e).name + " à la place de : " + e.name + ".");
+}
+function postpone(e){
+  var nx = after(e); if(!nx) return;
+  var ids = ordered(e.s).map(function(x){ return x.id; });
+  ids.splice(ids.indexOf(e.id), 1); ids.splice(ids.indexOf(nx.id) + 1, 0, e.id);
+  plan(e.s).order = ids; st.cur = e.s; saveSt(); renderLists();
+  document.getElementById("ex-" + nx.id).scrollIntoView({block:"start"}); toast(cur(e).name + " : juste après " + cur(nx).name + ".");
+}
 function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function timed(e){ return e.reps.indexOf("s") > -1; }
 function num(v){ var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; }
@@ -431,10 +512,10 @@ function xMark(k, i, on){
 function rampText(e){
   var kg = num(getSets(e)[0].kg), f = function(p){ return fmtN(Math.max(2.5, Math.floor(kg*p/2.5)*2.5)); };
   if(!kg || kg < 10) return "Séries légères d’abord : <b>10 répétitions</b> à la moitié de votre charge, puis <b>5</b> aux trois quarts.";
-  return "Séries légères d’abord : <b>" + f(.5) + " kg × 10</b>, puis <b>" + f(.75) + " kg × 5</b>." + (e.id !== "a1" && kg > 20 && kg*.5 < 20 ? " À la barre, commencez à vide (20 kg)." : "");
+  return "Séries légères d’abord : <b>" + f(.5) + " kg × 10</b>, puis <b>" + f(.75) + " kg × 5</b>." + ((cur(e).id === "a2" || cur(e).id === "b1") && kg > 20 && kg*.5 < 20 ? " À la barre, commencez à vide (20 kg)." : "");
 }
 function rampHtml(e){
-  if(["a1","a2","b1"].indexOf(e.id) < 0 || getSets(e).some(function(x){ return x.ok; })) return "";
+  if(["a1","a2","b1"].indexOf(e.id) < 0 || cur(e).bw || cur(e).id === "pec" || getSets(e).some(function(x){ return x.ok; })) return "";
   return '<div class="ramp" id="ramp-' + e.id + '">' + rampText(e) + '</div>';
 }
 
@@ -446,7 +527,7 @@ function entrySets(en){ // séries d’une séance enregistrée, ancien format c
   if(Array.isArray(en.sets) && en.sets.length) return en.sets;
   return parseReps(en.reps).map(function(n){ return {kg:en.kg || "", r:String(n)}; });
 }
-function lastOf(e){ return lastEntry(e.id) || (e.like ? lastEntry(e.like) : null); }
+function lastOf(e){ var v = cur(e); return lastEntry(v.id) || (v.like ? lastEntry(v.like) : null); }
 function getSets(e){
   var d = st.draft[e.id];
   if(d && d.sets && d.sets.length) return d.sets;
@@ -499,7 +580,7 @@ function foldEx(e){
   var art = document.getElementById("ex-" + e.id), fin = !!st.checks[e.id], shut = fin && !st.show[e.id], en = fin && toEntry(e), c = art.querySelector(".chev");
   art.classList.toggle("fin", fin); art.classList.toggle("folded", shut);
   art.querySelector(".sum").textContent = en ? describe(e, en) : "";
-  c.textContent = shut ? "▼" : "▲"; c.setAttribute("aria-expanded", !shut); c.setAttribute("aria-label", (shut ? "Déplier : " : "Replier : ") + e.name);
+  c.textContent = shut ? "▼" : "▲"; c.setAttribute("aria-expanded", !shut); c.setAttribute("aria-label", (shut ? "Déplier : " : "Replier : ") + cur(e).name);
 }
 function drawSets(e){
   document.getElementById("sets-" + e.id).innerHTML = setsHtml(e);
@@ -525,7 +606,7 @@ function toggleSet(e, i){
 function afterSet(e, i, x){
   if(!st.checks[e.id]){ startTimer(e.sec); toast("Série " + (i+1) + " : " + (timed(e) ? x.r + " s" : (x.kg ? x.kg + " kg × " : "") + x.r) + ". Repos."); return; }
   var nx = nextEx(e.s);
-  if(nx.e){ startTimer(90); toast(e.name + " : terminé. Ensuite : " + nx.e.name + "."); document.getElementById("ex-" + nx.e.id).scrollIntoView({block:"start"}); }
+  if(nx.e){ startTimer(90); toast(cur(e).name + " : terminé. Ensuite : " + cur(nx.e).name + "."); document.getElementById("ex-" + nx.e.id).scrollIntoView({block:"start"}); }
   else { stopTimer(); var sk = "s" + e.s, sh = document.getElementById(sk);
     if(sh && !xAll(sk)){ xState(sk).open = true; saveSt(); drawExtra(sk); toast("Dernier exercice terminé. Étirez-vous si vous voulez, puis validez."); sh.scrollIntoView({block:"start"}); }
     else { toast("Dernier exercice terminé. Il reste à valider la séance."); document.getElementById("val" + e.s).scrollIntoView({block:"center"}); }
@@ -539,9 +620,10 @@ function goal(e, last){
   var lim = parseReps(e.reps), lo = lim[0], hi = lim[lim.length-1], reps = parseReps(last.reps), u = timed(e) ? " s" : " répétitions";
   if(!reps.length) return {was:was, txt:"Notez aussi vos répétitions pour obtenir un objectif.", up:false};
   var min = Math.min.apply(null, reps);
-  if(reps.length >= +e.sets && min >= hi) return {was:was, up:true, txt:"Haut de la fourchette atteint : " + (UP[e.id] || "ajoutez 2,5 kg" + (same ? "" : " à chaque série")) + (timed(e) ? "." : ", puis repartez à " + lo + u + ".")};
-  if(!timed(e) && same && reps[0] < lo) return {was:was, up:false, txt:"Charge un peu lourde : baissez d’un cran pour tenir " + lo + u + "."};
-  return {was:was, up:false, txt:(timed(e) ? "" : (same ? "Même charge. " : "Mêmes charges. ")) + "Objectif : " + e.sets + " × " + hi + u + "."};
+  if(e.bw && min >= hi && reps.length >= +e.sets) return {was:was, up:true, txt:"Haut de la fourchette atteint : ralentissez la descente ou ajoutez 2 répétitions par série."};
+  if(reps.length >= +e.sets && min >= hi) return {was:was, up:true, txt:"Haut de la fourchette atteint : " + (e.up || UP[e.id] || "ajoutez 2,5 kg" + (same ? "" : " à chaque série")) + (timed(e) ? "." : ", puis repartez à " + lo + u + ".")};
+  if(!timed(e) && same && reps[0] < lo) return {was:was, up:false, txt:(e.id === "tract" ? "Un peu dur : ajoutez un cran d’assistance pour tenir " : "Charge un peu lourde : baissez d’un cran pour tenir ") + lo + u + "."};
+  return {was:was, up:false, txt:(timed(e) ? "" : (e.bw ? "" : same ? "Même charge. " : "Mêmes charges. ")) + "Objectif : " + e.sets + " × " + hi + u + "."};
 }
 
 // Chaque séance a un identifiant, pour fusionner deux sauvegardes sans doublon.
@@ -590,7 +672,7 @@ function inProgress(){
   return null;
 }
 function nextEx(type){ // premier exercice non coché
-  var l = EX.filter(function(e){ return e.s === type; });
+  var l = ordered(type);
   for(var i=0;i<l.length;i++){ if(!st.checks[l[i].id]) return {i:i, n:l.length, e:l[i]}; }
   return {i:-1, n:l.length, e:null};
 }
@@ -644,21 +726,22 @@ function renderHome(){
 function renderLists(){
   ["A","B","P"].forEach(function(type){
     var host = document.getElementById("list"+type); host.innerHTML = "";
-    EX.filter(function(e){ return e.s === type; }).forEach(function(e, i){
-      var last = lastOf(e);
+    ordered(type).forEach(function(e, i){
+      var v = cur(e), last = lastOf(e);
       var art = document.createElement("article"); art.className = "ex"; art.id = "ex-" + e.id;
-      var cues = ""; e.cues.forEach(function(c){ cues += "<li>" + c + "</li>"; });
-      var g = goal(e, last);
+      var cues = ""; v.cues.forEach(function(c){ cues += "<li>" + c + "</li>"; });
+      var g = goal(v, last);
       var open = st.fold[e.id] === undefined ? !last : !st.fold[e.id];
       art.innerHTML =
-        '<div class="ex-head"><div class="ex-num">' + (i+1) + '</div><div><div class="ex-name">' + e.name + '</div><div class="ex-sub">' + e.sub + '</div><div class="sum"></div></div>' +
+        '<div class="ex-head"><div class="ex-num">' + (i+1) + '</div><div><div class="ex-name">' + v.name + '</div><div class="ex-sub">' + v.sub + '</div><div class="sum"></div></div>' +
         '<button class="chev" data-id="' + e.id + '"></button>' +
-        '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + e.name + ' : tout marquer comme fait">✓</button></div>' +
-        '<div class="ex-meta"><span>' + e.muscles + '</span><b>' + e.sets + ' × ' + e.reps + '</b><i>repos ' + e.rest + '</i></div>' +
+        '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + v.name + ' : tout marquer comme fait">✓</button></div>' +
+        '<div class="ex-meta"><span>' + v.muscles + '</span><b>' + e.sets + ' × ' + e.reps + '</b><i>repos ' + e.rest + '</i></div>' +
+        '<div class="busy"><button class="bopen" data-id="' + e.id + '" aria-expanded="false">' + (SWAP[e.id] ? 'Machine occupée ?' : 'Faire plus tard ?') + '</button><div class="bpan" hidden></div></div>' +
         '<details class="how" data-id="' + e.id + '"' + (open ? ' open' : '') + '><summary>Voir le mouvement</summary>' +
-        (e.img ? '<figure><img src="' + IMG[e.img] + '" alt="' + e.name + ' : illustration du mouvement"></figure>' : '') +
-        '<div class="how-txt"><ul class="cues">' + cues + '</ul><div class="tip">' + e.tip + '</div></div></details>' +
-        '<div class="ex-body">' + (g ? '<div class="goal' + (g.up ? ' up' : '') + '"><b>Dernière fois : ' + esc(g.was) + '</b>' + g.txt + '</div>' : '') +
+        (v.img ? '<figure><img src="' + IMG[v.img] + '" alt="' + v.name + ' : illustration du mouvement"></figure>' : '') +
+        '<div class="how-txt"><ul class="cues">' + cues + '</ul><div class="tip">' + v.tip + '</div></div></details>' +
+        '<div class="ex-body">' + (v.id !== e.id ? '<div class="inst">À la place de : ' + e.name + '</div>' : '') + (g ? '<div class="goal' + (g.up ? ' up' : '') + '"><b>Dernière fois : ' + esc(g.was) + '</b>' + g.txt + '</div>' : '') +
         '<div class="sets" id="sets-' + e.id + '"' + (g ? '' : ' style="margin-top:0"') + '>' + setsHtml(e) + '</div>' +
         '<div class="ex-foot">' + (timed(e) ? '<button class="rest hold" data-id="' + e.id + '">▶ Lancer la série</button>' : '') + '<button class="rest" data-s="' + e.sec + '">Repos ' + e.rest + '</button></div></div>';
       host.appendChild(art); foldEx(e);
@@ -687,11 +770,12 @@ function validate(type){
   if(done < list.length && !confirm("Séance incomplète : " + done + " exercice" + (done>1?"s terminés":" terminé") + " sur " + list.length + ". Valider quand même ?")) return;
   var entries = {};
   EX.filter(function(e){ return e.s === type; }).forEach(function(e){
-    var v = toEntry(e); if(v) entries[e.id] = v;
+    var v = toEntry(e); if(v) entries[cur(e).id] = v;
   });
   st.dirty++; st.later = false;
   st.history.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,8), at: Date.now(), date: todayISO(), type: type, entries: entries, done: done, total: list.length});
   if(!st.start) st.start = todayISO();
+  delete st.plan[type];
   if(st.extra){ delete st.extra["w"+type]; delete st.extra["s"+type]; }
   EX.forEach(function(e){ if(e.s === type){ st.checks[e.id] = false; delete st.draft[e.id]; delete st.show[e.id]; } });
   saveSt(); renderAll();
@@ -725,7 +809,7 @@ function renderSuivi(){
 var pts = [], chartId = null;
 function renderChart(){
   var pick = document.getElementById("chartPick"), box = document.getElementById("chart");
-  var av = EX.filter(function(e){ return e.s !== "P" && st.history.some(function(h){ return val(e, h) !== null; }); });
+  var av = ALLX.filter(function(e){ return e.s !== "P" && st.history.some(function(h){ return val(e, h) !== null; }); });
   pick.style.display = av.length ? "" : "none";
   if(!av.length){ box.innerHTML = '<div class="empty">Notez une charge pendant une séance : votre courbe apparaîtra ici.</div>'; return; }
   if(!av.some(function(e){ return e.id === chartId; })) chartId = av[0].id;
@@ -811,7 +895,7 @@ function importData(file){
     var s = null; try{ s = JSON.parse(fr.result); }catch(e){}
     if(!s || !Array.isArray(s.history) || !s.history.every(function(h){ return h && okDate(h.date) && LBL.hasOwnProperty(h.type); })){ toast("Ce fichier n’est pas une sauvegarde valide."); return; }
     var inc = giveIds(s.history.map(function(h){
-      var en = {}; EX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v){ en[e.id] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; if(Array.isArray(v.sets)) en[e.id].sets = v.sets.filter(Boolean).map(function(x){ return {kg:String(x.kg || ""), r:String(x.r || "")}; }); } });
+      var en = {}; ALLX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v){ en[e.id] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; if(Array.isArray(v.sets)) en[e.id].sets = v.sets.filter(Boolean).map(function(x){ return {kg:String(x.kg || ""), r:String(x.r || "")}; }); } });
       var o = {date:h.date, type:h.type, entries:en}; if(+h.total){ o.done = +h.done || 0; o.total = +h.total; }
       if(typeof h.id === "string" && h.id) o.id = h.id; if(+h.at) o.at = +h.at; return o;
     }));
@@ -854,12 +938,19 @@ document.addEventListener("click", function(ev){
   }
   if(t.classList.contains("dec") || t.classList.contains("inc")){
     var se = exById(t.getAttribute("data-id")), si = +t.getAttribute("data-i"), sf = t.getAttribute("data-f"), dir = t.classList.contains("inc") ? 1 : -1;
-    var stepBy = sf === "kg" ? (STEP[se.id] || 2.5) : (timed(se) ? 5 : 1);
+    var stepBy = sf === "kg" ? (cur(se).step || STEP[cur(se).id] || 2.5) : (timed(se) ? 5 : 1);
     setValue(se, si, sf, Math.max(0, (num(getSets(se)[si][sf]) || 0) + dir*stepBy));
     var again = document.querySelector("#sets-" + se.id + " ." + (dir > 0 ? "inc" : "dec") + '[data-i="' + si + '"][data-f="' + sf + '"]'); if(again) again.focus({preventScroll:true});
     return;
   }
   if(t.classList.contains("sok")){ toggleSet(exById(t.getAttribute("data-id")), +t.getAttribute("data-i")); return; }
+  if(t.classList.contains("bopen")){
+    var pn = t.nextElementSibling; pn.hidden = !pn.hidden; t.setAttribute("aria-expanded", !pn.hidden);
+    if(!pn.hidden) pn.innerHTML = busyHtml(exById(t.getAttribute("data-id")));
+    return;
+  }
+  if(t.classList.contains("swap")){ swapEx(exById(t.getAttribute("data-id")), t.getAttribute("data-to")); return; }
+  if(t.classList.contains("later")){ postpone(exById(t.getAttribute("data-id"))); return; }
   if(t.classList.contains("addset")){ var ae = exById(t.getAttribute("data-id")), al = getSets(ae), z = al[al.length-1]; al.push({kg:z.kg, r:z.r, ok:false}); keepSets(ae, al); drawSets(ae); return; }
   if(t.classList.contains("delset")){ var de = exById(t.getAttribute("data-id")), dl = getSets(de); dl.pop(); keepSets(de, dl); drawSets(de); return; }
   if(t.classList.contains("hold")){ startHold(t.getAttribute("data-id")); return; }
@@ -936,7 +1027,7 @@ function nextInfo(){
   var x = st.cur && inProgress() ? nextEx(st.cur) : null; if(!x) return "";
   if(!x.e) return "Il reste à valider la séance";
   var l = getSets(x.e), i = 0; while(i < l.length-1 && l[i].ok) i++;
-  return "Ensuite : " + x.e.name + ", série " + (i+1) + (timed(x.e) ? "" : " (" + (l[i].kg ? l[i].kg + " kg × " : "") + l[i].r + ")");
+  return "Ensuite : " + cur(x.e).name + ", série " + (i+1) + (timed(x.e) ? "" : " (" + (l[i].kg ? l[i].kg + " kg × " : "") + l[i].r + ")");
 }
 function runTimer(){
   hideGo();
