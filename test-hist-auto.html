@@ -1768,5 +1768,19 @@ applyProgram();
 renderAll();
 if(st.profile){ openApp(); } else { openWizard(false); }
 </script>
+<script>
+(function(){
+ st={start:todayISO(),history:[],draft:{},checks:{},fold:{},show:{},gone:[],dirty:0,plan:{},extra:{},profile:{name:"Test",goal:"forme",equip:"salle",days:3,since:todayISO()}};
+ var wz=document.getElementById("wizard"); if(wz){wz.hidden=true; wz.classList.remove("on");}
+ EX.filter(function(e){return e.s==="A";}).forEach(function(e){ st.checks[e.id]=true; });
+ validate("A");
+ EX.filter(function(e){return e.s==="B";}).forEach(function(e){ st.checks[e.id]=true; });
+ validate("B");
+ var out=document.createElement("pre"); out.id="testout";
+ out.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;color:#000;font-size:16px;padding:10px;white-space:pre-wrap;";
+ out.textContent=JSON.stringify({types:st.history.map(function(h){return h.type;}), done:st.history.map(function(h){return h.done+"/"+h.total;}), title:document.getElementById("lsTitle").textContent, chips:document.getElementById("lsChips").innerHTML},null,1);
+ document.body.appendChild(out);
+})();
+</script>
 </body>
 </html>
