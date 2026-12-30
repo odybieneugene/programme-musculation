@@ -304,6 +304,41 @@ body.nutriopen{overflow:hidden}
 .ndsteps li:before{counter-increment:st;content:counter(st);flex:0 0 25px;height:25px;border-radius:9px;background:#2a1b16;color:var(--acc);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .ndetail .btn{margin-top:18px;padding:14px}
 .ndetail .ndisc{margin:10px 0 0;text-align:center}
+/* ---------- Accueil visuel ---------- */
+header.wrap{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
+.logo{margin-bottom:0}
+header h1,header p{display:none}
+.hello{margin:0 0 12px}
+.hello h2{font-size:22px;margin:0}
+.hero{padding:15px 15px 14px;margin-bottom:12px;border-radius:18px}
+.hero .wk{font-size:16px}
+.hero .row{gap:8px}
+.bar{margin:10px 0 11px}
+.hprog{display:flex;gap:6px;align-items:center;margin-right:auto}
+.hdot{width:11px;height:11px;border-radius:50%;background:#2b2f3a;border:1px solid #3a3f4c}
+.hdot.on{background:var(--acc);border-color:var(--acc)}
+.pcard{padding:10px 12px;margin:0 0 10px;background:#12151c}
+.pcard .ph{margin-bottom:8px}
+.pcard .plabel{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.pcard .tips{display:none}
+.pcard .chips{gap:6px}
+.pcard .chip{padding:5px 9px;font-size:11.5px}
+.hnutri{margin:0 0 14px}
+.hnutri>h2{margin:0 2px 9px;font-size:18px;line-height:1.15;letter-spacing:-.02em}
+.hrecipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hrecipe{position:relative;display:block;width:100%;padding:0;border:1px solid #2f3542;border-radius:18px;overflow:hidden;background:#171b23;color:#fff;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.hrecipe img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#0e1117}
+.hrecipe .htime{position:absolute;top:8px;right:8px;padding:4px 8px;border-radius:99px;background:rgba(8,10,14,.78);color:#fff;font-size:11px;font-weight:800;backdrop-filter:blur(6px)}
+.hrecipe .hname{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;background:linear-gradient(to top,rgba(4,6,9,.92) 18%,rgba(4,6,9,0));font-size:13px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.morecard{border:1px solid var(--line);border-radius:16px;background:#12151c;padding:0 14px;margin:8px 0}
+.morecard summary{list-style:none;cursor:pointer;padding:12px 0;color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.morecard summary::-webkit-details-marker{display:none}
+.morecard summary:after{content:"+";color:var(--acc2);font-size:17px;letter-spacing:0}
+.morecard[open] summary:after{content:"–"}
+.morecard[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.morecard .sec{margin:12px 0 6px}
+.morecard .card{padding:0;border:none;border-radius:0;background:transparent;margin:0 0 10px}
+.morecard .mini:first-child{border-top:none}
 </style>
 </head>
 <body>
@@ -323,59 +358,50 @@ body.nutriopen{overflow:hidden}
 <main class="wrap">
 <section class="view active" id="view-accueil">
   <div class="hello" id="hello" hidden></div>
+  <section class="hnutri" id="homeNutri" hidden>
+    <h2>Après votre séance</h2>
+    <div class="hrecipes" id="homeRecipes"></div>
+  </section>
   <div class="hero">
-    <div class="row"><div class="wk" id="weekLabel">Le programme n’a pas encore commencé</div><div class="ct" id="weekCount"></div></div>
+    <div class="row"><div class="wk" id="weekLabel">Prêt à commencer</div><div class="ct" id="weekCount"></div></div>
     <div class="bar"><i id="weekBar"></i></div>
     <div class="chips" id="heroChips"></div>
   </div>
-
   <div class="card" id="saveCard" hidden>
     <h3 id="saveTxt"></h3>
-    <p>Une copie vous permet de retrouver votre suivi dans un autre navigateur.</p>
     <div class="acts" style="justify-content:flex-start;margin-bottom:0"><button class="btn" id="saveNow">Sauvegarder</button><button class="btn ghost" id="saveLater">Plus tard</button></div>
   </div>
-
   <div class="card pcard" id="profileCard" hidden>
-    <div class="ph"><h3>Votre programme sur mesure</h3><button class="link" id="editProg">Modifier</button></div>
+    <div class="ph"><span class="plabel">Mon programme</span><button class="link" id="editProg">Modifier</button></div>
     <div class="chips" id="pchips"></div>
-    <p class="tips" id="pTip"></p>
+    <p class="tips" id="pTip" hidden></p>
   </div>
-
-  <h2 class="sec" id="ruleTitle">La règle des 3</h2>
-  <div class="card">
-    <div class="rule"><div class="k">1</div><span id="rule1">Trois séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux.</span></div>
-    <div class="rule"><div class="k">2</div><span>Une séance manquée ne s’annule jamais deux fois de suite. La suivante est sacrée.</span></div>
-    <div class="rule"><div class="k">3</div><span>Jour sans envie : séance plancher de 20 minutes. Elle compte comme une séance.</span></div>
-  </div>
-
-  <h2 class="sec">La double progression</h2>
-  <div class="card">
-    <div class="rule"><div class="k">1</div><span>Choisissez une charge qui vous laisse 1 à 2 répétitions en réserve sur la dernière série.</span></div>
-    <div class="rule"><div class="k">2</div><span>Quand vos 3 séries atteignent le haut de la fourchette de l’exercice (par exemple 3×10 pour 8-10), ajoutez le plus petit cran la fois suivante : 2,5 kg sur machine ou barre, 1 à 2 kg par haltère.</span></div>
-    <div class="rule"><div class="k">3</div><span>Vous repartez au bas de la fourchette avec cette nouvelle charge, puis vous regagnez des répétitions, séance après séance.</span></div>
-    <p style="margin-top:10px;font-size:13px;color:var(--muted)">Réglez charge et répétitions pour chaque série, puis touchez ✓ : le repos démarre et la fiche vous dit ensuite s’il faut monter ou garder la même charge. C’est ce carnet qui prouve les progrès avant que le miroir ne parle.</p>
-  </div>
-
-  <h2 class="sec">La séance plancher · 20 minutes</h2>
-  <div class="card">
-    <div class="mini"><span>Presse à cuisses</span><b>2 × 10</b></div>
-    <div class="mini"><span>Tirage vertical — poulie haute</span><b>2 × 10</b></div>
-    <div class="mini"><span>Chest press — machine</span><b>2 × 10</b></div>
-    <p style="margin-top:10px;font-size:13px;color:var(--muted)">Pas de recherche d’intensité, puis vous partez. C’est la porte de sortie les jours sans motivation.</p>
-    <button class="btn ghost full" data-view="P" style="margin-top:14px">Faire la séance plancher</button>
-  </div>
-
-  <h2 class="sec" id="afterTitle">Après la 4e semaine</h2>
-  <div class="card"><p id="afterTxt">Si les 4 premières semaines sont bouclées à 3 séances, ajoutez une 4<sup>e</sup> séance en fin de semaine : répétez simplement la séance A ou B que vous préférez. Pas de nouveau programme à apprendre.</p></div>
-
-  <h2 class="sec">Nutrition, en trois lignes</h2>
-  <div class="card">
-    <div class="mini"><span>Énergie</span><b>+200 à 300 kcal / jour</b></div>
-    <div class="mini"><span>Protéines</span><b>1,6 à 2 g / kg de poids</b></div>
-    <div class="mini"><span>Sommeil</span><b>7 à 8 h</b></div>
-    <p style="margin-top:10px;font-size:13px;color:var(--muted)">Optionnel mais utile : créatine, 3 à 5 g par jour. Aucun autre complément n’est nécessaire.</p>
-    <button class="btn ghost full" id="showNutri" style="margin-top:14px" hidden>Voir mes conseils d’après-séance</button>
-  </div>
+  <details class="morecard">
+    <summary>Séance express · 20 min</summary>
+    <div class="card">
+      <div class="mini"><span>Presse à cuisses</span><b>2 × 10</b></div>
+      <div class="mini"><span>Tirage vertical — poulie haute</span><b>2 × 10</b></div>
+      <div class="mini"><span>Chest press — machine</span><b>2 × 10</b></div>
+      <button class="btn ghost full" data-view="P" style="margin-top:12px">Faire la séance plancher</button>
+    </div>
+  </details>
+  <details class="morecard">
+    <summary>Règles & progression</summary>
+    <h2 class="sec" id="ruleTitle">La règle des 3</h2>
+    <div class="card">
+      <div class="rule"><div class="k">1</div><span id="rule1">Trois séances par semaine, 45 à 60 minutes, avec au moins un jour de repos entre deux.</span></div>
+      <div class="rule"><div class="k">2</div><span>Une séance manquée ne s’annule jamais deux fois de suite. La suivante est sacrée.</span></div>
+      <div class="rule"><div class="k">3</div><span>Jour sans envie : séance plancher de 20 minutes. Elle compte comme une séance.</span></div>
+    </div>
+    <h2 class="sec">La double progression</h2>
+    <div class="card">
+      <div class="rule"><div class="k">1</div><span>Choisissez une charge qui vous laisse 1 à 2 répétitions en réserve sur la dernière série.</span></div>
+      <div class="rule"><div class="k">2</div><span>Quand vos 3 séries atteignent le haut de la fourchette (par exemple 3×10 pour 8-10), ajoutez le plus petit cran la fois suivante : 2,5 kg sur machine ou barre, 1 à 2 kg par haltère.</span></div>
+      <div class="rule"><div class="k">3</div><span>Vous repartez au bas de la fourchette avec cette nouvelle charge, puis vous regagnez des répétitions, séance après séance.</span></div>
+    </div>
+    <h2 class="sec" id="afterTitle">Après la 4e semaine</h2>
+    <div class="card"><p id="afterTxt">Si les 4 premières semaines sont bouclées à 3 séances, ajoutez une 4<sup>e</sup> séance en fin de semaine : répétez simplement la séance A ou B que vous préférez. Pas de nouveau programme à apprendre.</p></div>
+  </details>
 </section>
 
 <section class="view sess" id="view-A">
@@ -890,27 +916,37 @@ function renderSave(){
   document.getElementById("saveCard").hidden = !st.dirty || !!st.later;
   document.getElementById("saveTxt").textContent = st.dirty > 1 ? st.dirty + " séances à sauvegarder" : "1 séance à sauvegarder";
 }
+function renderHomeNutrition(){
+  var sec = document.getElementById("homeNutri"), wrap = document.getElementById("homeRecipes"); if(!sec || !wrap) return;
+  if(!st.history.length){ sec.hidden = true; wrap.innerHTML = ""; return; }
+  var key = st.profile && NUTRI[st.profile.goal] ? st.profile.goal : "muscle";
+  var n = NUTRI[key];
+  sec.hidden = false;
+  wrap.innerHTML = n.recipes.map(function(r, i){
+    return '<button class="hrecipe" type="button" data-rec="' + i + '" aria-label="' + esc(r.name) + '"><img src="' + NIMG[r.img] + '" alt="' + esc(r.name) + '"><span class="htime">' + esc(r.time) + '</span><span class="hname">' + esc(r.name) + '</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(wrap.querySelectorAll(".hrecipe"), function(b){ b.onclick = function(){ openNutrition(st.history[st.history.length - 1]); showRecipe(+b.getAttribute("data-rec")); }; });
+}
 function renderHome(){
-  var snb = document.getElementById("showNutri"); if(snb) snb.hidden = !st.history.length;
-  renderSave(); renderHello(); renderProfileCard(); renderDeco();
+  renderHomeNutrition(); renderSave(); renderHello(); renderProfileCard(); renderDeco();
   var n = weekNum(), s = weekSessions().length, t = nextType();
   var wl = document.getElementById("weekLabel"), wc = document.getElementById("weekCount"), wb = document.getElementById("weekBar"), ch = document.getElementById("heroChips");
   if(!st.start){
-    wl.textContent = "Le programme n’a pas encore commencé";
+    wl.textContent = "Prêt à commencer";
     wc.textContent = "";
     wb.style.width = "0%";
-    ch.innerHTML = '<button class="btn" id="startBtn" style="padding:11px 16px;font-size:14px">Démarrer le programme</button><span class="chip">Première séance : <b>A</b></span>';
+    ch.innerHTML = '<button class="btn" id="startBtn" style="padding:11px 16px;font-size:14px">Démarrer la séance A</button>';
     var sb = document.getElementById("startBtn"); if(sb) sb.onclick = function(){ st.start = todayISO(); saveSt(); renderAll(); toast("C’est parti" + (st.profile ? ", " + st.profile.name : "") + ". Bonne séance A."); go("A"); };
     return;
   }
   if(n > 12){ wl.textContent = "Cycle de 12 semaines terminé"; } else { wl.textContent = "Semaine " + n + " sur 12"; }
   wc.textContent = s + " / " + targetDays() + " séances";
   wb.style.width = Math.min(100, Math.round(s/targetDays()*100)) + "%";
-  var dots = ""; for(var i=0;i<Math.max(targetDays(),s);i++){ dots += '<span class="chip" style="'+(i<s?'border-color:#2c6b53;color:#9ff0cd':'')+'">'+(i<s?'✓ séance '+(i+1):'séance '+(i+1)+' — à faire')+'</span>'; }
+  var dots = '<div class="hprog">'; for(var i=0;i<Math.max(targetDays(),s);i++){ dots += '<span class="hdot' + (i<s?' on':'') + '"></span>'; } dots += '</div>';
   var cur = inProgress(), B = 'style="padding:11px 16px;font-size:14px"', act;
   if(cur){ var x = nextEx(cur); act = '<button class="btn" id="resumeBtn" ' + B + '>Reprendre la ' + LBL[cur].charAt(0).toLowerCase() + LBL[cur].slice(1) + (x.e ? ' · exercice ' + (x.i+1) + '/' + x.n : ' · à valider') + '</button>'; }
   else if(n > 12) act = '<button class="btn" id="againBtn" ' + B + '>Relancer 12 semaines</button>';
-  else if(doneToday()) act = '<span class="chip go">Séance faite. Repos, puis <b>séance ' + t + '</b></span><button class="btn ghost" data-view="' + t + '" ' + B + '>Lancer la séance ' + t + ' quand même</button>';
+  else if(doneToday()) act = '<button class="btn ghost" data-view="' + t + '" ' + B + '>Séance ' + t + '</button>';
   else act = '<button class="btn" data-view="' + t + '" ' + B + '>Démarrer la séance ' + t + '</button>';
   ch.innerHTML = dots + act;
   var ab = document.getElementById("againBtn"); if(ab) ab.onclick = function(){ st.start = todayISO(); st.cycle = Date.now(); saveSt(); renderAll(); toast("Nouveau cycle lancé. Votre historique est conservé."); };
@@ -1037,7 +1073,7 @@ document.getElementById("nutriDetailClose").addEventListener("click", closeNutri
 document.getElementById("nutriBack").addEventListener("click", nutriHomeView);
 document.getElementById("nutri").addEventListener("click", function(ev){ if(ev.target === this) closeNutrition(); });
 document.addEventListener("keydown", function(ev){ var b = document.getElementById("nutri"); if(ev.key === "Escape" && b && !b.hidden) closeNutrition(); });
-document.getElementById("showNutri").addEventListener("click", function(){ if(st.history.length) openNutrition(st.history[st.history.length - 1]); });
+var showNutriBtn = document.getElementById("showNutri"); if(showNutriBtn) showNutriBtn.addEventListener("click", function(){ if(st.history.length) openNutrition(st.history[st.history.length - 1]); });
 function validate(type){
   var list = EX.filter(function(e){ return e.s === type; });
   var done = list.filter(function(e){ return st.checks[e.id]; }).length;
@@ -1058,7 +1094,6 @@ function validate(type){
   stopTimer(); go("accueil");
   var pn = st.profile ? st.profile.name : ""; var wt = targetDays();
   toast((pn ? "Bravo " + pn + " ! " : "") + LBL[type] + " enregistrée. " + w + " séance" + (w>1?"s":"") + " cette semaine." + (pn && w >= wt ? " Semaine tenue, " + pn + " !" : ""));
-  openNutrition(st.history[st.history.length - 1]);
 }
 
 function renderSuivi(){
@@ -1496,7 +1531,7 @@ function renderHello(){
   var el = document.getElementById("hello"); if(!el) return;
   if(!st.profile){ el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = "<h2>Bonjour, " + esc(st.profile.name) + " 👋</h2><p>" + esc(cheerMsg()) + "</p>";
+  el.innerHTML = "<h2>Bonjour, " + esc(st.profile.name) + "</h2>";
 }
 function renderDeco(){
   var t = targetDays(), p = st.profile;
@@ -1523,13 +1558,9 @@ function renderProfileCard(){
   document.getElementById("pchips").innerHTML =
     '<span class="chip">🎯 <b>' + GOALLBL[p.goal] + '</b></span>' +
     '<span class="chip">📶 ' + LEVELLBL[p.level] + '</span>' +
-    '<span class="chip">📅 ' + (+p.days === 4 ? "4 séances / semaine" : "3 séances / semaine") + '</span>' +
-    '<span class="chip">' + (p.equip === "maison" ? "🏠 Haltères à la maison" : "🏋️ Salle de sport") + '</span>';
-  var tip = TIPS[p.goal] || "";
-  if(p.level === "debutant") tip += " Niveau débutant : 2 séries par exercice pour bien apprendre les mouvements.";
-  else if(p.level === "avance") tip += " Niveau avancé : 4 séries par exercice.";
-  if(p.equip === "maison") tip += " Machines remplacées par des variantes aux haltères.";
-  document.getElementById("pTip").textContent = tip;
+    '<span class="chip">📅 ' + (+p.days === 4 ? "4 / semaine" : "3 / semaine") + '</span>' +
+    '<span class="chip">' + (p.equip === "maison" ? "🏠 Maison" : "🏋️ Salle") + '</span>';
+  var tipEl = document.getElementById("pTip"); if(tipEl) tipEl.textContent = "";
 }
 
 // ---------- Questionnaire d’arrivée ----------
