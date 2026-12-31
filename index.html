@@ -238,6 +238,8 @@ body.wizopen{overflow:hidden}
 .wiz .opt.sel .ck{opacity:1}
 .wizin{display:block;width:100%;background:#12141a;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;color:var(--txt);font-family:inherit;font-size:19px;font-weight:700;outline:none}
 .wizin:focus{border-color:var(--acc)}
+.wiznums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.wiznums .wizin{padding:13px 8px;font-size:16px;text-align:center}
 .wizfoot{display:flex;gap:10px;margin-top:20px}
 .wizfoot .btn{flex:1;padding:15px 16px;font-size:15.5px}
 .sumcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin-bottom:4px}
@@ -1695,6 +1697,13 @@ function applyProgram(){
     if(p.level === "debutant") e.sets = "2";
     else if(p.level === "avance" && !timed(e)) e.sets = "4";
   });
+  var dlt = restDelta(p);
+  if(dlt) EX.forEach(function(e){
+    if(e.s === "P") return;
+    var base = +e.sec || 0; if(!base) return;
+    var ns = Math.max(30, Math.min(180, base + dlt));
+    if(ns !== base){ e.sec = ns; e.rest = restTxt(ns); }
+  });
 }
 // Variantes aux haltères quand on s’entraîne à la maison
 var HOME_ALT = {a1:"goblet", a2:"dhalt", a3:"rowh", a4:"elat", a5:"ecurl", b1:"goblet", b2:"epd", b3:"rowp", b4:"glis", b5:"pserr", b6:"crs", c1:"fentes", c2:"dhalt", c3:"rowh", c4:"sdtr", c5:"pserr", c6:"pbent", goblet:"goblet", fentes:"fentes", pompes:"pompes", dhalt:"dhalt", rowp:"rowp", epd:"epd", crs:"crs", tracn:"tracn", glis:"glis", latp:"elat", pbent:"pbent", pec:"pompes", rowm:"rowp", epm:"epd", curla:"glis", gen:"gen", smithsq:"goblet", smithb:"dhalt", tract:"tracn", sdtr:"sdtr", latm:"elat", curlc:"ecurl", trip:"pserr", eps:"epd", rowh:"rowh", dbar:"pserr", curlb:"curlc", p1:"goblet", p2:"rowh", p3:"dhalt"};
@@ -1709,6 +1718,11 @@ function detailLine(g){
   if(g === "forme") return "10–15 reps · repos 45–60 s";
   return "8–15 reps · repos 1–2 min";
 }
+function numVal(v,lo,hi){ var n=parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)&&n>=lo&&n<=hi?n:null; }
+function bmiOf(p){ if(!p) return 0; var w=numVal(p.weight,25,300), h=numVal(p.height,100,240); if(!w||!h) return 0; var b=w/Math.pow(h/100,2); return b>=10&&b<=60?b:0; }
+function bmiSummary(p){ var b=bmiOf(p); if(!b) return ""; return b.toFixed(1).replace(".",",") + " · " + (b<18.5?"Prise conseillée":b<25?"Équilibré":"Perte conseillée"); }
+function restDelta(p){ var d=0,b=bmiOf(p),a=p?numVal(p.age,10,110):null; if(b&&b<18.5) d+=15; if(b&&b>=25) d-=15; if(a&&a>=50) d+=15; return d; }
+function restTxt(s){ var m=Math.floor(s/60),r=s%60; return m ? m+" min"+(r?" "+r:"") : s+" s"; }
 function profileSummary(p){
   var rows = [];
   rows.push(["Objectif", GOALLBL[p.goal] || ""]);
@@ -1717,6 +1731,7 @@ function profileSummary(p){
   rows.push(["Matériel", p.equip === "maison" ? "Haltères" : "Salle"]);
   rows.push(["Répétitions", detailLine(p.goal)]);
   if(p.equip === "maison") rows.push(["Variantes", "Haltères"]);
+  var bm = bmiSummary(p); if(bm) rows.push(["IMC", bm]);
   return rows;
 }
 function cheerMsg(){
@@ -1759,12 +1774,14 @@ function renderProfileCard(){
   var box = document.getElementById("profileCard"); if(!box) return;
   var p = st.profile; if(!p){ box.hidden = true; return; }
   box.hidden = false;
+  var bi = bmiOf(p);
   document.getElementById("pchips").innerHTML =
     '<span class="chip">🎯 <b>' + GOALLBL[p.goal] + '</b></span>' +
     '<span class="chip">📶 ' + LEVELLBL[p.level] + '</span>' +
     '<span class="chip">📅 ' + (+p.days === 4 ? "4 / semaine" : "3 / semaine") + '</span>' +
-    '<span class="chip">' + (p.equip === "maison" ? "🏠 Maison" : "🏋️ Salle") + '</span>';
-  var tipEl = document.getElementById("pTip"); if(tipEl) tipEl.textContent = "";
+    '<span class="chip">' + (p.equip === "maison" ? "🏠 Maison" : "🏋️ Salle") + '</span>' +
+    (bi ? '<span class="chip">⚖️ IMC ' + bi.toFixed(1).replace(".",",") + '</span>' : '');
+  var tipEl = document.getElementById("pTip"); if(tipEl){ var d=restDelta(p), msg=""; if(d!==0){ var why=(bi&&bi<18.5)?"IMC bas":(bi&&bi>=25)?"IMC élevé":(numVal(p.age,10,110)>=50?"Âge":""); msg=(why?why+" · ":"")+"repos "+(d>0?"+":"")+d+" s"; } tipEl.textContent=msg; tipEl.hidden=!msg; }
 }
 
 // ---------- Questionnaire d’arrivée ----------
@@ -1793,7 +1810,7 @@ var wzd = null;
 window.wizardOpen = function(){ return !!wzd; };
 function openWizard(edit){
   var p = st.profile || {};
-  wzd = {step: edit ? 1 : 0, edit: !!edit, name: p.name || "", goal: p.goal || "", level: p.level || "", days: p.days ? String(p.days) : "", equip: p.equip || ""};
+  wzd = {step: edit ? 1 : 0, edit: !!edit, name: p.name || "", goal: p.goal || "", level: p.level || "", days: p.days ? String(p.days) : "", equip: p.equip || "", weight: p.weight ? String(p.weight) : "", height: p.height ? String(p.height) : "", age: p.age ? String(p.age) : ""};
   var w = document.getElementById("wizard"); w.hidden = false; w.scrollTop = 0;
   document.body.classList.add("wizopen");
   renderWizard();
@@ -1821,8 +1838,13 @@ function renderWizard(){
       '<p class="qs">5 questions · 1 minute.</p>' +
       '<div class="wizfoot"><button type="button" class="btn" data-wz="start">C’est parti</button></div>';
   } else if(w.step === 1){
-    html = '<h2 class="qt" tabindex="-1">Votre prénom ?</h2>' +
+    html = '<h2 class="qt" tabindex="-1">Vous</h2>' +
       '<input class="wizin" id="wizName" type="text" inputmode="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Prénom" aria-label="Prénom" value="' + esc(w.name) + '">' +
+      '<div class="wiznums">' +
+      '<input class="wizin" id="wizWeight" type="text" inputmode="decimal" maxlength="5" placeholder="Poids kg" aria-label="Poids en kg" value="' + esc(w.weight || "") + '">' +
+      '<input class="wizin" id="wizHeight" type="text" inputmode="decimal" maxlength="5" placeholder="Taille cm" aria-label="Taille en cm" value="' + esc(w.height || "") + '">' +
+      '<input class="wizin" id="wizAge" type="text" inputmode="numeric" maxlength="3" placeholder="Âge" aria-label="Âge" value="' + esc(w.age || "") + '">' +
+      '</div>' +
       '<div class="wizfoot">' + back + '<button type="button" class="btn" id="wizNext" data-wz="next"' + (w.name.trim() ? '' : ' disabled') + '>Suivant</button></div>';
   } else if(w.step >= 2 && w.step <= 5){
     var q = {
@@ -1848,6 +1870,7 @@ function renderWizard(){
       inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); nextWizard(); } });
       inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
     }
+    [["wizWeight","weight"],["wizHeight","height"],["wizAge","age"]].forEach(function(pair){ var el=document.getElementById(pair[0]); if(el) el.addEventListener("input", function(){ w[pair[1]] = el.value; }); });
   }
 }
 function nextWizard(){
@@ -1864,7 +1887,8 @@ function finishWizard(){
   var nm = cleanName(w.name);
   if(!nm || !w.goal || !w.level || !w.days || !w.equip) return;
   var was = !!st.profile;
-  st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, since:(st.profile && st.profile.since) || todayISO()};
+  var wk = numVal(w.weight,25,300), hc = numVal(w.height,100,240), ag = numVal(w.age,10,110);
+  st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, weight:wk, height:hc, age:ag, since:(st.profile && st.profile.since) || todayISO()};
   st.plan = {};
   applyProgram(); saveSt();
   closeWizard();
