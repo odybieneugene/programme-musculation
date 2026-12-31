@@ -220,6 +220,34 @@ nav.bottom button.active{color:var(--acc);background:#1c1f28}
 .pcard .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .pcard .ph h3{margin:0}
 .pcard .tips{margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.pimc{margin-top:10px;padding:10px 12px;border-radius:14px;background:#1b1512;border:1px solid #6b3324;border-left:4px solid var(--acc);line-height:1.3}
+.pimc[hidden]{display:none}
+.pimc1{font-size:15px;font-weight:800;color:#f2f1ec}
+.pimc1 .pcat{color:#ffb199}
+.pimc2{margin-top:2px;font-size:13.5px;font-weight:800;color:var(--acc2)}
+.pimc2 span{font-weight:500;color:#b9c0cd}
+.wthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.wthead h3{margin:0}
+.wbadge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:99px;background:#222733;border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.wbadge.ok{color:#9ff0cd;border-color:#2c6b53;background:#173a2d}
+.wtempty{margin:0 0 4px;color:var(--muted);font-size:14px}
+.wtmain{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:2px}
+.wtbig{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--txt)}
+.wtside{text-align:right;padding-bottom:2px}
+.wtside b{display:block;font-size:17px;font-weight:800;line-height:1.1}
+.wtside b.down{color:var(--ok)}
+.wtside b.up{color:var(--acc2)}
+.wtside b.flat{color:var(--muted)}
+.wtside small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.wtsub{margin-top:6px;font-size:13px;color:var(--muted)}
+.wtchart{margin-top:10px}
+.wtchart svg{display:block;width:100%;height:auto}
+.wtadd{margin-top:12px}
+.wtform{display:flex;gap:8px;align-items:center;margin-top:12px}
+.wtin{flex:1;min-width:0;background:#12141a;border:1.5px solid var(--line);border-radius:14px;padding:12px 12px;color:var(--txt);font-family:inherit;font-size:18px;font-weight:700;outline:none;text-align:center}
+.wtin:focus{border-color:var(--acc)}
+.wtform .btn{padding:12px 14px;font-size:14px;border-radius:14px;white-space:nowrap}
+.wtcancel{display:block;margin:4px auto 0;text-align:center}
 button.link{border:none;background:transparent;color:var(--acc2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px 4px}
 /* ---------- Questionnaire d'arrivee ---------- */
 body.wizopen{overflow:hidden}
@@ -431,6 +459,7 @@ body.ssopen{overflow:hidden}
   <div class="card pcard" id="profileCard" hidden>
     <div class="ph"><span class="plabel">Programme</span><button class="link" id="editProg" aria-label="Modifier le programme">✎</button></div>
     <div class="chips" id="pchips"></div>
+    <div class="pimc" id="pImc" hidden></div>
     <p class="tips" id="pTip" hidden></p>
   </div>
   <details class="morecard">
@@ -512,6 +541,8 @@ body.ssopen{overflow:hidden}
     <div class="chips" id="weekDots"></div>
     <p style="margin-top:10px;font-size:13px;color:var(--muted)" id="weekMsg"></p>
   </div>
+  <h2 class="sec">Poids</h2>
+  <div class="card wtcard" id="weightCard"></div>
   <h2 class="sec">Progrès</h2>
   <div class="card"><select class="pick" id="chartPick" aria-label="Exercice à afficher"></select><div id="chart"></div></div>
   <h2 class="sec">Sonnerie</h2>
@@ -1011,9 +1042,9 @@ function giveIds(hist){
 function loadSt(){
   try{
     var s = JSON.parse(localStorage.getItem(KEY));
-    if(s && s.history){ s.draft = s.draft || {}; s.checks = s.checks || {}; s.fold = s.fold || {}; s.show = s.show || {}; s.gone = s.gone || []; giveIds(s.history); if(s.dirty === undefined) s.dirty = s.history.length; if(!s.start && s.history.length) s.start = s.history[0].date; return s; }
+    if(s && s.history){ s.draft = s.draft || {}; s.checks = s.checks || {}; s.fold = s.fold || {}; s.show = s.show || {}; s.gone = s.gone || []; s.weights = cleanWeights(s.weights); giveIds(s.history); if(s.dirty === undefined) s.dirty = s.history.length; if(!s.start && s.history.length) s.start = s.history[0].date; return s; }
   }catch(e){}
-  return {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], dirty:0};
+  return {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], weights:[], dirty:0};
 }
 var st = loadSt();
 function saveSt(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
@@ -1331,6 +1362,7 @@ function validate(type){
 }
 
 function renderSuivi(){
+  renderWeight();
   document.getElementById("stTotal").textContent = st.history.length;
   document.getElementById("stWeek").textContent = weekSessions().length;
   var wk = {}; st.history.forEach(function(h){ var d = new Date(h.date+"T00:00:00"); var k = new Date(d); var kk = (d.getDay()+6)%7; k.setDate(d.getDate()-kk); wk[iso(k)] = 1; });
@@ -1394,6 +1426,24 @@ function val(e, h){
 }
 document.getElementById("chartPick").addEventListener("change", function(ev){ chartId = ev.target.value; renderChart(); });
 
+// Formulaire du poids hebdomadaire
+var wcardEl = document.getElementById("weightCard");
+if(wcardEl){
+  wcardEl.addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target.closest("button") : null; if(!t) return;
+    if(t.id === "wtAdd"){
+      wtOpen = true; renderWeight();
+      var inp = document.getElementById("wtInput");
+      if(inp){ try{ inp.focus(); if(inp.select) inp.select(); }catch(e){} }
+      ev.stopPropagation();
+    } else if(t.id === "wtCancel"){ wtOpen = false; renderWeight(); ev.stopPropagation(); }
+    else if(t.id === "wtSave"){ submitWeight(); ev.stopPropagation(); }
+  });
+  wcardEl.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" && ev.target && ev.target.id === "wtInput"){ ev.preventDefault(); ev.stopPropagation(); submitWeight(); }
+  });
+}
+
 // ---------- Sauvegarde
 function exportData(){
   var name = "objecfit-" + todayISO() + ".json", txt = JSON.stringify(st, null, 2);
@@ -1445,6 +1495,7 @@ function importData(file){
       var o = {date:h.date, type:h.type, entries:en}; if(+h.total){ o.done = +h.done || 0; o.total = +h.total; }
       if(typeof h.id === "string" && h.id) o.id = h.id; if(+h.at) o.at = +h.at; return o;
     }));
+    mergeWeights(s.weights);
     mergeData(inc, Array.isArray(s.gone) ? s.gone.filter(function(x){ return typeof x === "string"; }) : [], okDate(s.start) ? s.start : null, +s.cycle || 0);
   };
   fr.readAsText(file);
@@ -1515,7 +1566,7 @@ document.addEventListener("click", function(ev){
     if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.gone.push(h.id); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
     return;
   }
-  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ var keepP = st.profile; st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], dirty:0}; if(keepP) st.profile = keepP; st.plan = {}; saveSt(); renderAll(); toast("Historique effacé."); } return; }
+  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ var keepP = st.profile; st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], weights:[], dirty:0}; if(keepP) st.profile = keepP; st.plan = {}; wtOpen = false; saveSt(); renderAll(); toast("Historique effacé."); } return; }
 });
 
 // Mémorise les consignes repliées ou dépliées
@@ -1752,9 +1803,107 @@ function detailLine(g){
 }
 function numVal(v,lo,hi){ var n=parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)&&n>=lo&&n<=hi?n:null; }
 function bmiOf(p){ if(!p) return 0; var w=numVal(p.weight,25,300), h=numVal(p.height,100,240); if(!w||!h) return 0; var b=w/Math.pow(h/100,2); return b>=10&&b<=60?b:0; }
-function bmiSummary(p){ var b=bmiOf(p); if(!b) return ""; return b.toFixed(1).replace(".",",") + " · " + (b<18.5?"Prise conseillée":b<25?"Équilibré":"Perte conseillée"); }
+function bmiClass(b){
+  if(!b) return null;
+  if(b<18.5) return {cat:"IMC bas", adv:"Prise conseillée"};
+  if(b<25) return {cat:"Équilibré", adv:"Maintien conseillé"};
+  if(b<30) return {cat:"Surpoids", adv:"Perte conseillée"};
+  return {cat:"Obésité", adv:"Perte conseillée"};
+}
+function bmiSummary(p){ var b=bmiOf(p), c=bmiClass(b); if(!c) return ""; return b.toFixed(1).replace(".",",") + " · " + c.cat + " · " + c.adv; }
 function restDelta(p){ var d=0,b=bmiOf(p),a=p?numVal(p.age,10,110):null; if(b&&b<18.5) d+=15; if(b&&b>=25) d-=15; if(a&&a>=50) d+=15; return d; }
 function restTxt(s){ var m=Math.floor(s/60),r=s%60; return m ? m+" min"+(r?" "+r:"") : s+" s"; }
+function cleanWeights(a){
+  if(!Array.isArray(a)) return [];
+  var seen = {}, out = [];
+  a.forEach(function(w){
+    if(!w || !okDate(w.date)) return;
+    var kg = numVal(w.kg, 25, 300); if(!kg) return;
+    var wk = mondayISO(w.date); if(seen[wk]) return;
+    seen[wk] = 1; out.push({date:w.date, kg:Math.round(kg*10)/10});
+  });
+  return out.sort(function(x,y){ return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+}
+function mergeWeights(a){
+  var inc = cleanWeights(a), map = {};
+  (Array.isArray(st.weights) ? st.weights : []).forEach(function(w){ if(w && okDate(w.date)) map[mondayISO(w.date)] = w; });
+  inc.forEach(function(w){ var k = mondayISO(w.date); if(!map[k]) map[k] = w; });
+  st.weights = cleanWeights(Object.keys(map).map(function(k){ return map[k]; }));
+}
+function fmtKg(n){ return (Math.round(n*10)/10).toFixed(1).replace(".", ","); }
+function kgDelta(d){ d = Math.round(d*10)/10; var a = Math.abs(d).toFixed(1).replace(".", ","); return d < 0 ? "−"+a+" kg" : d > 0 ? "+"+a+" kg" : a+" kg"; }
+function deltaCls(d){ d = Math.round(d*10)/10; return d < 0 ? "down" : d > 0 ? "up" : "flat"; }
+function currentWeekWeight(){
+  var m = mondayISO(), arr = Array.isArray(st.weights) ? st.weights : [];
+  for(var i = arr.length-1; i >= 0; i--){ if(arr[i] && okDate(arr[i].date) && mondayISO(arr[i].date) === m && numVal(arr[i].kg, 25, 300)) return arr[i]; }
+  return null;
+}
+function weightChartSvg(arr){
+  var W = 340, H = 180, L = 40, R = 26, T = 34, B = 26;
+  var vs = arr.map(function(p){ return p.kg; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+  var rough = Math.max(hi - lo, 2) / 3, mag = Math.pow(10, Math.floor(Math.log(rough)/Math.LN10));
+  var step = [1,2,2.5,5,10].filter(function(k){ return k*mag >= rough; })[0] * mag;
+  lo = Math.max(0, Math.floor(lo/step)*step); hi = Math.ceil(hi/step)*step; if(hi === lo) hi = lo + step;
+  var d0 = arr[0].date, span = daysBetween(d0, arr[arr.length-1].date);
+  var pts = arr.map(function(p, i){ return {d:p.date, v:p.kg, x:arr.length === 1 ? (L+W-R)/2 : L + (W-L-R) * (span ? daysBetween(d0, p.date)/span : i/(arr.length-1)), y:T + (H-T-B) * (hi-p.kg)/(hi-lo)}; });
+  var fmt = function(n){ var r = Math.round(n*10)/10; return (Math.round(r) === r ? String(r) : r.toFixed(1)).replace(".", ","); };
+  var g = "";
+  for(var y = lo; y <= hi + step/100; y += step){
+    var yy = T + (H-T-B) * (hi-y)/(hi-lo);
+    g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#2a2f3a"/>';
+    g += '<text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(y)+'</text>';
+  }
+  var last = pts[pts.length-1];
+  var aria = "Poids : de " + fmt(pts[0].v) + " à " + fmt(last.v) + " kg en " + pts.length + " pesée" + (pts.length > 1 ? "s" : "");
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+aria+'" font-size="11" fill="#96a0b0">' + g +
+    '<text x="'+pts[0].x+'" y="'+(H-6)+'" text-anchor="middle">'+frDate(pts[0].d)+'</text>' +
+    (span ? '<text x="'+last.x+'" y="'+(H-6)+'" text-anchor="middle">'+frDate(last.d)+'</text>' : '') +
+    '<polyline fill="none" stroke="#ff5a36" stroke-width="2" stroke-linejoin="round" points="'+pts.map(function(p){ return p.x+","+p.y; }).join(" ")+'"/>' +
+    pts.map(function(p){ return '<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#ff5a36" stroke="#171a21" stroke-width="2"/>'; }).join("") +
+    '<text x="'+last.x+'" y="'+(last.y-11)+'" text-anchor="middle" fill="#f2f1ec" font-weight="700">'+fmt(last.v)+' kg</text></svg>';
+}
+var wtOpen = false;
+function renderWeight(){
+  var box = document.getElementById("weightCard"); if(!box) return;
+  var arr = (Array.isArray(st.weights) ? st.weights : []).filter(function(w){ return w && okDate(w.date) && numVal(w.kg, 25, 300); }).slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var cur = currentWeekWeight(), h = "";
+  if(!arr.length){
+    h = '<div class="wthead"><h3>Poids</h3><span class="wbadge">1× / semaine</span></div><p class="wtempty">Aucun poids noté.</p>';
+  } else {
+    var last = arr[arr.length-1], prev = arr.length > 1 ? arr[arr.length-2] : null;
+    h = '<div class="wthead"><h3>Poids</h3><span class="wbadge'+(cur?' ok':'')+'">'+(cur?'✓ Cette semaine':'1× / semaine')+'</span></div>';
+    h += '<div class="wtmain"><div class="wtbig">'+fmtKg(last.kg)+' kg</div>';
+    if(prev){
+      var dd = Math.round((last.kg - prev.kg)*10)/10;
+      var gap = Math.round(daysBetween(mondayISO(prev.date), mondayISO(last.date))/7);
+      h += '<div class="wtside"><b class="'+deltaCls(dd)+'">'+kgDelta(dd)+'</b><small>'+(gap <= 1 ? 'vs semaine dernière' : 'vs dernière pesée')+'</small></div>';
+    }
+    h += '</div>';
+    if(arr.length > 1) h += '<div class="wtsub">'+kgDelta(Math.round((last.kg - arr[0].kg)*10)/10)+' depuis la 1re pesée</div>';
+    h += '<div class="wtchart">'+weightChartSvg(arr)+'</div>';
+  }
+  if(!wtOpen){
+    h += '<button class="btn full wtadd" id="wtAdd" type="button">'+(arr.length && cur ? 'Modifier mon poids' : '+ Ajouter mon poids')+'</button>';
+  } else {
+    var init = cur ? fmtKg(cur.kg) : (arr.length ? fmtKg(arr[arr.length-1].kg) : "");
+    h += '<div class="wtform"><input class="wtin" id="wtInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Poids en kg" aria-label="Poids en kilogrammes" value="'+esc(init)+'"><button class="btn" id="wtSave" type="button">Enregistrer</button></div><button class="link wtcancel" id="wtCancel" type="button">Annuler</button>';
+  }
+  box.innerHTML = h;
+}
+function submitWeight(){
+  var inp = document.getElementById("wtInput"); if(!inp) return;
+  var kg = numVal(inp.value, 25, 300);
+  if(!kg){ toast("Poids entre 25 et 300 kg."); try{ inp.focus(); }catch(e){} return; }
+  kg = Math.round(kg*10)/10;
+  var d = todayISO(), wk = mondayISO(), arr = Array.isArray(st.weights) ? st.weights : [], found = -1;
+  for(var i = 0; i < arr.length; i++){ if(arr[i] && okDate(arr[i].date) && mondayISO(arr[i].date) === wk){ found = i; break; } }
+  if(found >= 0) arr[found] = {date:d, kg:kg}; else arr.push({date:d, kg:kg});
+  st.weights = cleanWeights(arr);
+  if(st.profile){ st.profile.weight = kg; applyProgram(); }
+  wtOpen = false;
+  saveSt(); renderAll();
+  toast((found >= 0 ? "Poids modifié · " : "Poids ajouté · ") + fmtKg(kg) + " kg");
+}
 function profileSummary(p){
   var rows = [];
   rows.push(["Objectif", GOALLBL[p.goal] || ""]);
@@ -1806,14 +1955,20 @@ function renderProfileCard(){
   var box = document.getElementById("profileCard"); if(!box) return;
   var p = st.profile; if(!p){ box.hidden = true; return; }
   box.hidden = false;
-  var bi = bmiOf(p);
+  var bi = bmiOf(p), bc = bmiClass(bi), d = restDelta(p);
   document.getElementById("pchips").innerHTML =
     '<span class="chip">🎯 <b>' + GOALLBL[p.goal] + '</b></span>' +
     '<span class="chip">📶 ' + LEVELLBL[p.level] + '</span>' +
     '<span class="chip">📅 ' + (+p.days === 4 ? "4 / semaine" : "3 / semaine") + '</span>' +
-    '<span class="chip">' + (p.equip === "maison" ? "🏠 Maison" : "🏋️ Salle") + '</span>' +
-    (bi ? '<span class="chip">⚖️ IMC ' + bi.toFixed(1).replace(".",",") + '</span>' : '');
-  var tipEl = document.getElementById("pTip"); if(tipEl){ var d=restDelta(p), msg=""; if(d!==0){ var why=(bi&&bi<18.5)?"IMC bas":(bi&&bi>=25)?"IMC élevé":(numVal(p.age,10,110)>=50?"Âge":""); msg=(why?why+" · ":"")+"repos "+(d>0?"+":"")+d+" s"; } tipEl.textContent=msg; tipEl.hidden=!msg; }
+    '<span class="chip">' + (p.equip === "maison" ? "🏠 Maison" : "🏋️ Salle") + '</span>';
+  var imcEl = document.getElementById("pImc");
+  if(imcEl){
+    if(bc){
+      imcEl.hidden = false;
+      imcEl.innerHTML = '<div class="pimc1">IMC ' + bi.toFixed(1).replace(".",",") + ' · <span class="pcat">' + esc(bc.cat) + '</span></div><div class="pimc2">' + esc(bc.adv) + (d ? ' <span>· repos ' + (d > 0 ? "+" : "−") + Math.abs(d) + ' s</span>' : '') + '</div>';
+    } else { imcEl.hidden = true; imcEl.innerHTML = ''; }
+  }
+  var tipEl = document.getElementById("pTip"); if(tipEl){ var msg = ""; if(!bc && d !== 0 && numVal(p.age,10,110) >= 50) msg = "Âge · repos +" + d + " s"; tipEl.textContent = msg; tipEl.hidden = !msg; }
 }
 
 // ---------- Questionnaire d’arrivée ----------
