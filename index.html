@@ -75,7 +75,7 @@ body.inner #view-suivi{padding-top:calc(16px + env(safe-area-inset-top))}
 .ex .sum{display:none}
 .ex.folded{border-color:#24473a}
 .ex.folded .ex-head{padding-bottom:14px}
-.ex.folded .ex-meta,.ex.folded .how,.ex.folded .ex-body,.ex.folded .ex-sub{display:none}
+.ex.folded .ex-meta,.ex.folded .ex-fig,.ex.folded .busy,.ex.folded .how,.ex.folded .ex-body,.ex.folded .ex-sub{display:none}
 .ex.folded .sum{display:block;font-size:12.5px;color:var(--muted)}
 .ex-head{display:flex;align-items:center;gap:12px;padding:14px 14px 6px}
 .ex-num{flex:0 0 30px;height:30px;border-radius:10px;background:#242936;color:var(--acc);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
@@ -153,6 +153,11 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px soli
 .stp input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--acc)}
 .sok{width:40px;height:42px;border-radius:12px;border:1.5px solid var(--acc);background:none;color:var(--acc);font-size:17px;font-weight:800;padding:0;cursor:pointer;touch-action:manipulation}
 .srow.ok .sok{background:var(--ok);border-color:var(--ok);color:#06251a}
+.srow.compact{grid-template-columns:14px 1fr 34px;gap:8px;padding:2px 0}
+.srow.compact .sok{width:32px;height:30px;border-radius:10px;font-size:14px}
+.srow.compact .doneval{font-size:12.5px;color:#9ff0cd;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow.compact>b{color:var(--ok);font-size:12px}
+.srow.compact+.srow.h{margin-top:4px}
 .srow.ok .stp{border-color:#2c6b53}
 .srow.ok>b{color:var(--ok)}
 @media(max-width:350px){.stp button{flex-basis:27px}}
@@ -913,13 +918,23 @@ function setsHtml(e){
     var a = ' data-id="' + e.id + '" data-i="' + i + '" data-f="' + f + '"', of = lab + ", série " + (i+1);
     return '<div class="stp"><button class="dec"' + a + ' aria-label="Diminuer : ' + of + '">−</button><input type="text" inputmode="' + mode + '" autocomplete="off"' + a + ' aria-label="' + of + '" value="' + esc(v) + '" placeholder="–"><button class="inc"' + a + ' aria-label="Augmenter : ' + of + '">+</button></div>';
   };
-  var sets = getSets(e), c = t ? " t" : "";
-  return rampHtml(e) + '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>kg</span>') + '<span>' + (t ? 's' : 'reps') + '</span><span>✓</span></div>' +
-    sets.map(function(x, i){
-      return '<div class="srow' + c + (x.ok ? ' ok' : '') + '"><b>' + (i+1) + '</b>' + (t ? '' : stp("kg", i, x.kg, "charge", "decimal")) + stp("r", i, x.r, u.toLowerCase(), "numeric") +
-        '<button class="sok" data-id="' + e.id + '" data-i="' + i + '" aria-pressed="' + !!x.ok + '" aria-label="Série ' + (i+1) + ' faite">✓</button></div>';
-    }).join("") +
-    '<div class="sedit"><button class="link addset" data-id="' + e.id + '">+ Série</button>' + (sets.length > 1 ? '<button class="link delset" data-id="' + e.id + '">− Série</button>' : '') + '</div>';
+  var sets = getSets(e), c = t ? " t" : "", act = -1;
+  for(var i=0;i<sets.length;i++){ if(!sets[i].ok){ act = i; break; } }
+  var html = rampHtml(e);
+  sets.forEach(function(x, i){
+    if(!x.ok) return;
+    var val = t ? (x.r + " s") : ((x.kg ? x.kg + " kg × " : "") + x.r);
+    html += '<div class="srow compact' + c + '"><b>' + (i+1) + '</b><span class="doneval">' + esc(val) + '</span>' +
+      '<button class="sok" data-id="' + e.id + '" data-i="' + i + '" aria-pressed="true" aria-label="Série ' + (i+1) + ' faite">✓</button></div>';
+  });
+  if(act >= 0){
+    var x = sets[act];
+    html += '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>kg</span>') + '<span>' + (t ? 's' : 'reps') + '</span><span>✓</span></div>' +
+      '<div class="srow' + c + '"><b>' + (act+1) + '</b>' + (t ? '' : stp("kg", act, x.kg, "charge", "decimal")) + stp("r", act, x.r, u.toLowerCase(), "numeric") +
+      '<button class="sok" data-id="' + e.id + '" data-i="' + act + '" aria-pressed="false" aria-label="Série ' + (act+1) + ' faite">✓</button></div>';
+  }
+  html += '<div class="sedit"><button class="link addset" data-id="' + e.id + '">+ Série</button>' + (sets.length > 1 ? '<button class="link delset" data-id="' + e.id + '">− Série</button>' : '') + '</div>';
+  return html;
 }
 // Exercice terminé : le bloc se replie, un appui sur son titre le rouvre
 function foldEx(e){
@@ -1161,8 +1176,8 @@ function renderLists(){
         '<button class="done' + (st.checks[e.id] ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + !!st.checks[e.id] + '" aria-label="' + v.name + ' : tout marquer comme fait">✓</button></div>' +
         '<div class="ex-meta"><span>' + v.muscles + '</span><b>' + e.sets + ' × ' + e.reps + '</b><i>⏱ ' + e.rest + '</i></div>' +
         '<div class="busy"><button class="bopen" data-id="' + e.id + '" aria-expanded="false">' + (SWAP[e.id] ? (st.profile && st.profile.equip === "maison" ? 'Remplacer ?' : 'Occupée ?') : 'Plus tard ?') + '</button><div class="bpan" hidden></div></div>' +
-        '<details class="how" data-id="' + e.id + '"' + '><summary>Démo</summary>' +
-        (v.img ? '<figure><img src="' + IMG[v.img] + '" alt="' + v.name + ' : illustration du mouvement"></figure>' : '') +
+        (v.img ? '<figure class="ex-fig"><img src="' + IMG[v.img] + '" alt="' + v.name + ' : illustration du mouvement"></figure>' : '') +
+        '<details class="how" data-id="' + e.id + '"' + '><summary aria-label="Conseils">ⓘ</summary>' +
         '<div class="how-txt"><ul class="cues">' + cues + '</ul><div class="tip">' + v.tip + '</div></div></details>' +
         '<div class="ex-body">' + (v.id !== e.id ? '<div class="inst">↔ ' + e.name + '</div>' : '') + (g ? '<div class="goal' + (g.up ? ' up' : '') + '"><b>↺ ' + esc(g.was) + '</b>' + g.txt + '</div>' : '') +
         '<div class="sets" id="sets-' + e.id + '"' + (g ? '' : ' style="margin-top:0"') + '>' + setsHtml(e) + '</div>' +
