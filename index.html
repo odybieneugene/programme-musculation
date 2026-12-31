@@ -416,6 +416,13 @@ body.ssopen{overflow:hidden}
 .ssrow b{color:#fff;font-weight:700;text-align:right}
 .ssempty{padding:14px 0;color:var(--muted);font-size:13px}
 .ssclose{margin-top:16px}
+/* ---------- Compte ---------- */
+.acc p{margin:0 0 12px}.acc form{display:grid;gap:10px}
+.acc input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#10131a;color:var(--txt);font-family:inherit;font-size:16px}
+.acc .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#c9cfda;line-height:1.4}.acc .consent input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.acc .alinks{display:flex;flex-wrap:wrap;gap:4px 20px}.acc .alinks .link{min-height:44px;padding:0}
+.acc .amsg{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#10131a;font-size:13.5px;color:#f2f1ec}.acc .amsg:empty{display:none}
+.acc .amail{font-weight:800;font-size:15px;overflow-wrap:anywhere}.acc .astate{color:var(--ok);font-size:13px;font-weight:600;margin:2px 0 12px}.acc .astate.bad{color:var(--acc2)}
 /* ---------- Historique déroulant ---------- */
 #history summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:44px}
 #history summary::-webkit-details-marker{display:none}
@@ -577,6 +584,8 @@ body.ssopen{overflow:hidden}
     <div class="chips" id="weekDots"></div>
     <p style="margin-top:10px;font-size:13px;color:var(--muted)" id="weekMsg"></p>
   </div>
+  <h2 class="sec">Compte</h2>
+  <div class="card acc" id="account"></div>
   <h2 class="sec">Poids</h2>
   <div class="card wtcard" id="weightCard"></div>
   <h2 class="sec">Progrès</h2>
@@ -892,7 +901,7 @@ function setAlt(p, e, actualId){ if(actualId === planned(e)) delete p.alt[e.id];
 // Deux places d’une même séance ne prévoient jamais le même exercice.
 function setPref(e, on){
   var p = plan(e.s), l = EX.filter(function(x){ return x.s === e.s; }), now = l.map(function(x){ return cur(x).id; }), moved = [e];
-  st.pref = st.pref || {};
+  st.pref = st.pref || {}; touch("pref");
   if(on) st.pref[e.id] = cur(e).id; else delete st.pref[e.id];
   for(var k=0;k<l.length;k++){
     var clash = null;
@@ -1200,7 +1209,7 @@ var st = loadSt();
 var fullWarn = false;
 function saveSt(){
   try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){ if(!fullWarn){ fullWarn = true; setTimeout(function(){ toast("Mémoire pleine : exportez vos séances."); }, 0); } }
-  clearTimeout(copyT); copyT = setTimeout(putCopy, 400);
+  clearTimeout(copyT); copyT = setTimeout(putCopy, 400); queueSync();
 }
 // Copie de secours dans une seconde mémoire du navigateur, relue si la première est vide ou abîmée
 var copyT = null;
@@ -1230,7 +1239,7 @@ function restoreCopy(cb){
 }
 function renderSaveInfo(){
   var d = st.saved ? daysBetween(st.saved, todayISO()) : -1;
-  document.getElementById("saveInfo").textContent = "Vos séances sont sur cet appareil. " + (d < 0 ? (st.history.length ? "Aucune copie exportée pour l’instant." : "") : "Dernière copie exportée : " + (d === 0 ? "aujourd’hui." : d === 1 ? "hier." : "il y a " + d + " jours."));
+  document.getElementById("saveInfo").textContent = (C.s ? "Vos séances sont sur cet appareil et en ligne. " : "Vos séances sont sur cet appareil. ") + (d < 0 ? (st.history.length ? "Aucune copie exportée pour l’instant." : "") : "Dernière copie exportée : " + (d === 0 ? "aujourd’hui." : d === 1 ? "hier." : "il y a " + d + " jours."));
 }
 
 function iso(d){ var m = ("0"+(d.getMonth()+1)).slice(-2), dd = ("0"+d.getDate()).slice(-2); return d.getFullYear()+"-"+m+"-"+dd; }
@@ -1272,11 +1281,202 @@ function openApp(){
   else { go(nextType()); toast("Séance " + nextType()); }
 }
 
+// ====================================================================
+// COMPTE : sauvegarde en ligne (Supabase). L’app marche pareil sans compte et sans réseau.
+// La clé ci-dessous est publique : chacun ne peut lire que sa propre ligne (règles RLS de la base).
+// ====================================================================
+var SB = "https://ziyixtpwkngczuexvpet.supabase.co", SBK = "sb_publishable_rz8VnLHoO0XLegJpacEfUw_6tftDelw", CKEY = "objecfit-compte";
+var C = {}; try{ C = JSON.parse(localStorage.getItem(CKEY)) || {}; }catch(e){}
+var acMode = "in", acMsg = "", acBusy = false, acMail = "", recTok = null, syncT = null, syncing = null, syncAgain = false, refreshing = null;
+function saveC(){ try{ localStorage.setItem(CKEY, JSON.stringify(C)); }catch(e){} }
+function api(path, opt, tok){
+  opt = opt || {}; var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if(ctl) ctl.abort(); }, 15000);
+  var h = {apikey:SBK, "Content-Type":"application/json"}; if(tok) h.Authorization = "Bearer " + tok; if(opt.prefer) h.Prefer = opt.prefer;
+  return fetch(SB + path, {method:opt.method || "GET", headers:h, body:opt.body ? JSON.stringify(opt.body) : undefined, signal:ctl ? ctl.signal : undefined, cache:"no-store"}).then(function(r){
+    return r.text().then(function(t){ clearTimeout(to); var j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
+      if(!r.ok) throw {status:r.status, code:j && (j.error_code || j.code || j.error) || "", net:false};
+      return j; });
+  }, function(){ clearTimeout(to); throw {net:true}; });
+}
+function setSession(j){ C.s = {a:j.access_token, r:j.refresh_token, x:Date.now() + (+j.expires_in || 3600)*1000, id:j.user.id, mail:j.user.email || ""}; C.err = ""; saveC(); }
+function token(force){
+  if(!C.s) return Promise.reject({out:true});
+  if(!force && C.s.x - 60000 > Date.now()) return Promise.resolve(C.s.a);
+  if(!refreshing) refreshing = api("/auth/v1/token?grant_type=refresh_token", {method:"POST", body:{refresh_token:C.s.r}}).then(function(j){ refreshing = null; setSession(j); return C.s.a; }, function(e){
+    refreshing = null; if(!e.net && e.status >= 400 && e.status < 500 && e.status !== 429){ acMail = C.s ? C.s.mail : ""; C.s = null; C.err = "out"; saveC(); throw {out:true}; } throw e; });
+  return refreshing;
+}
+function authed(path, opt){ return token().then(function(t){ return api(path, opt, t); }).catch(function(e){ if(e.status !== 401) throw e; return token(true).then(function(t){ return api(path, opt, t); }); }); }
+
+// ---------- Ce qui part en ligne : tout sauf la séance en cours
+function stable(v){
+  if(Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+  if(v && typeof v === "object") return "{" + Object.keys(v).filter(function(k){ return v[k] !== undefined; }).sort().map(function(k){ return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+function mark(t){ var a = 5381, b = 52711; for(var i=0;i<t.length;i++){ var c = t.charCodeAt(i); a = (a*33 ^ c) >>> 0; b = (b*31 + c) >>> 0; } return a + "-" + b + "-" + t.length; }
+function pack(){
+  var f = Object.assign({}, st.fate); st.gone.forEach(function(id){ if(!f[id]) f[id] = [1, 1]; });
+  return {v:1, history:st.history, weights:st.weights || [], fate:f, start:st.start || null, cycle:st.cycle || 0, profile:st.profile || null, notes:st.notes || {}, pref:st.pref || {}, mt:st.mt || {}};
+}
+function cleanProfile(p){
+  if(!p || typeof p !== "object" || !GOALLBL.hasOwnProperty(p.goal) || !LEVELLBL.hasOwnProperty(p.level) || !EQUIPLBL.hasOwnProperty(p.equip)) return null;
+  return {name:cleanName(p.name) || "Vous", goal:p.goal, level:p.level, days:+p.days === 4 ? 4 : 3, equip:p.equip, weight:numVal(p.weight,25,300), height:numVal(p.height,100,240), age:numVal(p.age,10,110), since:okDate(p.since) ? p.since : todayISO()};
+}
+function strMap(o){ var r = {}; if(o && typeof o === "object") Object.keys(o).forEach(function(k){ if(/^[a-z][a-z0-9]*$/.test(k) && typeof o[k] === "string" && o[k]) r[k] = o[k].slice(0, 80); }); return r; }
+// Réunit la sauvegarde en ligne et celle de l’appareil. first : premier branchement de cet appareil.
+// Renvoie false si une séance en cours empêche de changer de programme tout de suite.
+function mergeCloud(d, first){
+  if(!d || !Array.isArray(d.history)) return true;
+  var mine = pack(), mt = Object.assign({}, st.mt), rmt = d.mt || {}, f = mine.fate, rf = d.fate || {};
+  var some = function(o){ return !!o && Object.keys(o).length > 0; };
+  // La version la plus récente gagne ; au premier branchement, celle du compte passe devant
+  var pick = function(k, l, r){
+    var lt = +mt[k] || 0, rt = +rmt[k] || 0;
+    if(first ? some(r) : k === "profile" ? r && (!l || rt > lt) : rt > lt || (rt === lt && !some(l))){ mt[k] = rt; return r; }
+    return l;
+  };
+  var prof = pick("profile", st.profile, cleanProfile(d.profile)), pref = pick("pref", st.pref || {}, strMap(d.pref)), rn = strMap(d.notes);
+  var notes = first ? Object.assign({}, st.notes, rn) : pick("notes", st.notes || {}, rn);
+  var moved = !!st.profile && !!prof && (prof.goal !== st.profile.goal || prof.equip !== st.profile.equip);
+  if(moved && inProgress()) return false;
+  Object.keys(rf).forEach(function(k){ var x = rf[k]; if(Array.isArray(x) && (!f[k] || +x[0] > f[k][0])) f[k] = [+x[0] || 0, x[1] ? 1 : 0]; });
+  var by = {}, l = [];
+  st.history.concat(cleanHist(d.history.filter(function(h){ return h && okDate(h.date) && LBL.hasOwnProperty(h.type); }))).forEach(function(h){
+    if(f[h.id] && f[h.id][1]) return;
+    if(by[h.id] === undefined){ by[h.id] = l.length; l.push(h); } else if((h.ed || 0) > (l[by[h.id]].ed || 0)) l[by[h.id]] = h;
+  });
+  var wk = {}; (st.weights || []).concat(cleanWeights(d.weights)).forEach(function(w){ var k = mondayISO(w.date), g = f["w:" + k]; if(g && g[1] && (w.t || 0) <= g[0]) return; if(!wk[k] || (w.t || 0) > (wk[k].t || 0)) wk[k] = w; });
+  var rc = +d.cycle || 0, mc = st.cycle || 0, rs = okDate(d.start) ? d.start : null;
+  if(rc > mc){ st.start = rs; st.cycle = rc; } else if(rc === mc && rs && (!st.start || rs < st.start)) st.start = rs;
+  st.history = sortHist(l); st.weights = cleanWeights(Object.keys(wk).map(function(k){ return wk[k]; }));
+  st.fate = f; st.gone = Object.keys(f).filter(function(k){ return f[k][1] && k.indexOf("w:"); });
+  if(!st.start && st.history.length) st.start = st.history[0].date;
+  st.profile = prof || null; st.notes = notes; st.pref = pref; st.mt = mt;
+  if(moved){ st.plan = {}; st.draft = {}; st.checks = {}; st.fold = {}; st.show = {}; st.cur = null; st.extra = {}; }
+  return true;
+}
+function queueSync(){ if(!C.s) return; clearTimeout(syncT); syncT = setTimeout(function(){ if(C.s && mark(stable(pack())) !== C.last) syncNow(); }, 2500); }
+function typing(){ var a = document.activeElement; return !!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== "checkbox"; }
+function syncNow(user){
+  if(!C.s) return Promise.resolve(false);
+  if(syncing){ syncAgain = true; return syncing; }
+  var id = C.s.id, tries = 0;
+  var round = function(){
+    return authed("/rest/v1/sauvegardes?select=data,rev&user_id=eq." + id).then(function(rows){
+      if(!C.s || C.s.id !== id) throw {out:true};
+      var row = rows && rows[0], before = stable(pack());
+      if(row){
+        var first = C.linked !== id;
+        if(typing() && !user && !first && stable(row.data) !== before) throw {wait:true};
+        if(!mergeCloud(row.data, first)) throw {wait:true};
+      }
+      C.linked = id; saveC();
+      var data = pack(), txt = stable(data);
+      if(txt !== before){ saveSt(); applyProgram(); renderAll(); }
+      if(row && stable(row.data) === txt) return txt;
+      if(!row && !st.profile && !st.history.length) return txt;
+      var send = row ? authed("/rest/v1/sauvegardes?user_id=eq." + id + "&rev=eq." + row.rev, {method:"PATCH", prefer:"return=representation", body:{data:data, rev:row.rev + 1}})
+        : authed("/rest/v1/sauvegardes", {method:"POST", prefer:"return=representation", body:{user_id:id, data:data, rev:1}});
+      return send.then(function(res){ if(!res || !res.length) throw {status:409}; return txt; });
+    }).catch(function(e){ if(e.status === 409 && ++tries < 4) return round(); throw e; });
+  };
+  syncing = round().then(function(txt){
+    C.last = mark(txt); C.at = Date.now(); C.err = ""; saveC();
+    if(mark(stable(pack())) === C.last && (st.dirty || st.wdirty)){ st.dirty = 0; st.wdirty = false; saveSt(); }
+    return true;
+  }, function(e){
+    if(e.wait) setTimeout(function(){ syncNow(); }, 20000); else if(!e.out){ C.err = e.net ? "net" : "srv"; saveC(); }
+    return false;
+  }).then(function(ok){ syncing = null; renderAccount(); renderSave(); renderSaveInfo(); if(syncAgain){ syncAgain = false; queueSync(); } return ok; });
+  renderAccount(); return syncing;
+}
+window.addEventListener("online", function(){ syncNow(); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && C.s && !wizardOpen()) syncNow(); });
+
+// ---------- Écran du compte (Suivi, et questionnaire d’arrivée)
+function whenTxt(t){ var d = new Date(t), k = iso(d); return (k === todayISO() ? "aujourd’hui" : "le " + frDate(k)) + " à " + d.getHours() + " h " + ("0" + d.getMinutes()).slice(-2); }
+function renderAccount(){
+  ["account", "accountWiz"].forEach(function(id){ var box = document.getElementById(id); if(!box) return; if(box.contains(document.activeElement) && document.activeElement.tagName === "INPUT" && acKeep) return; box.innerHTML = accountHtml(id); });
+}
+var acKeep = true;
+function accountHtml(id){
+  var dis = acBusy ? " disabled" : "", msg = '<p class="amsg" role="status">' + esc(acMsg) + '</p>';
+  var mail = '<input type="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="E-mail" aria-label="E-mail" value="' + esc(acMail) + '">';
+  var pw = function(ph, ac){ return '<input type="password" name="pw" autocomplete="' + ac + '" placeholder="' + ph + '" aria-label="' + ph + '">'; };
+  if(acMode === "newpw") return '<form data-ac="newpw">' + pw("Nouveau mot de passe (8 caractères min.)", "new-password") + msg + '<button class="btn full"' + dis + '>Enregistrer</button></form>';
+  if(C.s){
+    var bad = !!C.err, state = syncing ? "Sauvegarde en cours…" : C.err === "net" ? "Pas de réseau : la sauvegarde partira plus tard." : C.err ? "La sauvegarde n’a pas pu partir. Nouvel essai bientôt." : C.at ? "✓ Sauvegardé " + whenTxt(C.at) : "Connecté";
+    return '<div class="amail">' + esc(C.s.mail) + '</div><p class="astate' + (bad ? " bad" : "") + '" role="status">' + state + '</p><button type="button" class="btn ghost full" data-ac="sync">Sauvegarder maintenant</button><div class="alinks"><button type="button" class="link" data-ac="out">Se déconnecter</button><button type="button" class="link" data-ac="del">Supprimer mon compte</button></div>';
+  }
+  var head = C.err === "out" && !acMsg ? '<p class="amsg">Reconnectez-vous pour reprendre la sauvegarde en ligne.</p>' : "";
+  if(acMode === "forgot") return '<form data-ac="forgot"><p>Vous recevrez un lien pour choisir un nouveau mot de passe.</p>' + mail + msg + '<button class="btn full"' + dis + '>Recevoir le lien</button></form><div class="alinks"><button type="button" class="link" data-ac="m-in">Retour</button></div>';
+  if(acMode === "up") return '<form data-ac="up"><p>Vos séances seront sauvegardées en ligne et retrouvées sur un autre téléphone.</p>' + mail + pw("Mot de passe (8 caractères min.)", "new-password") +
+    '<label class="consent"><input type="checkbox" name="ok"><span>J’accepte que mes séances, mon âge, mon poids et ma taille soient enregistrés en ligne (Supabase, serveurs à Paris) pour sauvegarder mon suivi. Je peux tout supprimer à tout moment.</span></label>' + msg + '<button class="btn full"' + dis + '>Créer mon compte</button></form><div class="alinks"><button type="button" class="link" data-ac="m-in">J’ai déjà un compte</button></div>';
+  return head + '<form data-ac="in">' + (id === "account" ? '<p>Connectez-vous pour sauvegarder vos séances en ligne, automatiquement.</p>' : '') + mail + pw("Mot de passe", "current-password") + msg + '<button class="btn full"' + dis + '>Se connecter</button></form><div class="alinks"><button type="button" class="link" data-ac="m-up">Créer un compte</button><button type="button" class="link" data-ac="m-forgot">Mot de passe oublié</button></div>';
+}
+function acErr(e){
+  if(e.net) return "Pas de connexion au serveur. Réessayez avec du réseau.";
+  return {invalid_credentials:"E-mail ou mot de passe incorrect.", email_not_confirmed:"Confirmez d’abord votre e-mail avec le lien reçu.", over_email_send_rate_limit:"Trop d’e-mails envoyés. Réessayez dans une heure.", email_address_not_authorized:"Les inscriptions ne sont pas encore ouvertes à cette adresse.", email_address_invalid:"Cette adresse e-mail n’est pas valide.", validation_failed:"Cette adresse e-mail n’est pas valide.", weak_password:"Mot de passe trop simple.", same_password:"Choisissez un mot de passe différent de l’ancien.", user_already_exists:"Cet e-mail a déjà un compte : connectez-vous.", over_request_rate_limit:"Trop d’essais. Patientez quelques minutes."}[e.code] || "Cela n’a pas marché. Réessayez dans un instant.";
+}
+function acShow(msg){ acBusy = false; acMsg = msg || ""; acKeep = false; renderAccount(); acKeep = true; }
+function here(){ return location.origin + location.pathname; }
+function afterLogin(){
+  acMode = "in"; acMsg = ""; acShow("");
+  return syncNow(true).then(function(ok){
+    if(wizardOpen()){
+      if(st.profile){ closeWizard(); renderAll(); begin(); } else if(ok){ wzd.step = 1; renderWizard(); } else acShow("Connecté, mais la sauvegarde n’a pas pu être lue. Réessayez avec du réseau.");
+    }
+    if(ok) toast("Séances sauvegardées en ligne ✓");
+  });
+}
+document.addEventListener("submit", function(ev){
+  var f = ev.target, m = f.getAttribute && f.getAttribute("data-ac"); if(!m) return; ev.preventDefault(); if(acBusy) return;
+  var mail = f.email ? f.email.value.trim() : "", pw = f.pw ? f.pw.value : ""; if(f.email) acMail = mail;
+  var say = function(x){ f.querySelector(".amsg").textContent = x; }; // sans vider les champs
+  if(f.email && !/^\S+@\S+\.\S+$/.test(mail)) return say("Indiquez votre e-mail.");
+  if(f.pw && !pw) return say("Indiquez votre mot de passe.");
+  if((m === "up" || m === "newpw") && pw.length < 8) return say("Choisissez au moins 8 caractères.");
+  if(m === "up" && !f.ok.checked) return say("Cochez la case pour accepter l’enregistrement en ligne.");
+  acBusy = true; Array.prototype.forEach.call(f.querySelectorAll("button"), function(b){ b.disabled = true; });
+  var fail = function(e){ acShow(acErr(e)); };
+  if(m === "in") api("/auth/v1/token?grant_type=password", {method:"POST", body:{email:mail, password:pw}}).then(function(j){
+    if(C.linked && C.linked !== j.user.id && st.history.length && !confirm("Cet appareil contient les séances d’un autre compte. Les ajouter à celui-ci ?")){ acShow("Connexion annulée."); return; }
+    setSession(j); return afterLogin(); }).catch(fail);
+  else if(m === "up") api("/auth/v1/signup?redirect_to=" + encodeURIComponent(here()), {method:"POST", body:{email:mail, password:pw}}).then(function(j){
+    if(j && j.access_token){ setSession(j); return afterLogin(); }
+    var u = j && (j.user || j); acMode = "in";
+    acShow(u && Array.isArray(u.identities) && !u.identities.length ? "Cet e-mail a déjà un compte : connectez-vous." : "Compte créé. Ouvrez l’e-mail reçu, touchez le lien, puis revenez vous connecter ici."); }).catch(fail);
+  else if(m === "forgot") api("/auth/v1/recover?redirect_to=" + encodeURIComponent(here()), {method:"POST", body:{email:mail}}).then(function(){ acMode = "in"; acShow("Si un compte existe, l’e-mail est parti. Touchez le lien reçu."); }).catch(fail);
+  else if(m === "newpw") api("/auth/v1/user", {method:"PUT", body:{password:pw}}, recTok).then(function(){ recTok = null; acMode = "in"; acShow("Mot de passe changé. Connectez-vous ici ou dans l’app."); }).catch(function(e){ acShow(e.status === 401 || e.status === 403 ? "Ce lien a expiré. Demandez-en un nouveau." : acErr(e)); });
+});
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest ? ev.target.closest("button[data-ac]") : null; if(!b) return;
+  var a = b.getAttribute("data-ac"), box = b.closest(".acc"), em = box && box.querySelector("input[name=email]"); if(em) acMail = em.value.trim();
+  if(a.indexOf("m-") === 0){ acMode = a.slice(2); acShow(""); }
+  else if(a === "sync") syncNow(true).then(function(ok){ toast(ok ? "Séances sauvegardées en ligne ✓" : "La sauvegarde n’a pas pu partir."); });
+  else if(a === "out"){
+    var t = C.s && C.s.a; acMail = C.s ? C.s.mail : ""; if(t) api("/auth/v1/logout?scope=local", {method:"POST"}, t).catch(function(){});
+    C = {linked:C.linked}; saveC(); acMode = "in"; acShow(""); renderSave(); renderSaveInfo(); toast("Déconnecté. Vos séances restent sur cet appareil.");
+  } else if(a === "del"){
+    if(!confirm("Supprimer votre compte et la sauvegarde en ligne ? Vos séances resteront sur cet appareil.")) return;
+    authed("/rest/v1/rpc/supprimer_mon_compte", {method:"POST", body:{}}).then(function(){ C = {}; saveC(); acMail = ""; acMode = "in"; acShow(""); renderSave(); renderSaveInfo(); toast("Compte supprimé."); }, function(e){ toast(e.net ? "Pas de réseau." : "Le compte n’a pas pu être supprimé."); });
+  }
+});
+// Retour depuis un lien reçu par e-mail : renvoie le message à afficher, ou null
+function readLink(){
+  if(!/(access_token|error_description|error_code)=/.test(location.hash)) return null;
+  var q = new URLSearchParams(location.hash.slice(1)); try{ history.replaceState(null, "", here()); }catch(e){}
+  if(q.get("error_code") || q.get("error_description")) return "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.";
+  if(q.get("type") === "recovery"){ recTok = q.get("access_token"); acMode = "newpw"; return ""; }
+  return "E-mail confirmé ✓ Connectez-vous ici ou dans l’app.";
+}
+
 var toastT = null;
 function toast(msg){ var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on"); if(toastT) clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
 
 function renderSave(){
-  document.getElementById("saveCard").hidden = !(st.dirty || st.wdirty) || !!st.later;
+  document.getElementById("saveCard").hidden = !(st.dirty || st.wdirty) || !!st.later || (!!C.s && !C.err);
   var what = [st.dirty ? plur(st.dirty, "séance") : "", st.wdirty ? "votre poids" : ""].filter(Boolean).join(" et ");
   document.getElementById("saveTxt").textContent = what.charAt(0).toUpperCase() + what.slice(1) + " à sauvegarder";
 }
@@ -1397,7 +1597,7 @@ function editSessSum(){
     if(l.length) out[id] = entryOf(l);
   }
   if(!Object.keys(out).length){ toast("Gardez au moins une série."); return; }
-  it.entries = out; if(typeof it.done === "number") it.done = Math.min(it.done, Object.keys(out).length);
+  it.entries = out; it.ed = Date.now(); if(typeof it.done === "number") it.done = Math.min(it.done, Object.keys(out).length);
   st.dirty = Math.max(1, st.dirty || 0); st.later = false; saveSt(); renderAll(); openSessSum(sumI); toast("Séance corrigée.");
 }
 function closeSessSum(){ var box = document.getElementById("sessSum"); if(!box) return; box.hidden = true; document.body.classList.remove("ssopen"); }
@@ -1584,7 +1784,7 @@ function validate(type){
 }
 
 function renderSuivi(){
-  renderWeight(); renderMuscles(); renderRecords(); renderSaveInfo();
+  renderWeight(); renderMuscles(); renderRecords(); renderSaveInfo(); renderAccount();
   document.getElementById("stTotal").textContent = st.history.length;
   document.getElementById("stWeek").textContent = weekSessions().length;
   var wk = {}; st.history.forEach(function(h){ var d = new Date(h.date+"T00:00:00"); var k = new Date(d); var kk = (d.getDay()+6)%7; k.setDate(d.getDate()-kk); wk[iso(k)] = 1; });
@@ -1699,6 +1899,17 @@ function exportData(){
 }
 function okDate(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }
 function plur(n, w){ return n + " " + w.split(" ").map(function(x){ return x + (n > 1 ? "s" : ""); }).join(" "); }
+// Trace des ajouts et suppressions, pour que deux appareils se mettent d’accord : [date, 1 = supprimé]
+function setFate(k, del){
+  st.fate = st.fate || {}; st.fate[k] = [Date.now(), del ? 1 : 0];
+  st.gone = st.gone.filter(function(x){ return x !== k; }); if(del && k.indexOf("w:")) st.gone.push(k);
+}
+function touch(k){ st.mt = st.mt || {}; st.mt[k] = Date.now(); }
+function sortHist(l){
+  return l.map(function(h, i){ return {h:h, i:i}; }).sort(function(a, b){
+    return a.h.date < b.h.date ? -1 : a.h.date > b.h.date ? 1 : ((a.h.at || 0) - (b.h.at || 0)) || a.i - b.i;
+  }).map(function(x){ return x.h; });
+}
 function mergeData(inc, gone, start, cycle){
   var has = {}, wasEmpty = !st.history.length; st.history.forEach(function(h){ has[h.id] = 1; });
   var add = inc.filter(function(h){ return !has[h.id]; });
@@ -1709,12 +1920,10 @@ function mergeData(inc, gone, start, cycle){
   var del = st.history.filter(function(h){ return gone.indexOf(h.id) > -1; });
   if(del.length && confirm(plur(del.length, "séance") + " de ce navigateur " + (del.length>1?"ont été supprimées":"a été supprimée") + " dans l’autre. Supprimer ici aussi ?")){
     st.history = st.history.filter(function(h){ return del.indexOf(h) < 0; });
-    del.forEach(function(h){ st.gone.push(h.id); });
+    del.forEach(function(h){ setFate(h.id, 1); });
   }
-  st.gone = st.gone.filter(function(id){ return !add.some(function(h){ return h.id === id; }); });
-  st.history = st.history.concat(add).map(function(h, i){ return {h:h, i:i}; }).sort(function(a, b){
-    return a.h.date < b.h.date ? -1 : a.h.date > b.h.date ? 1 : ((a.h.at || 0) - (b.h.at || 0)) || a.i - b.i;
-  }).map(function(x){ return x.h; });
+  add.forEach(function(h){ if(st.gone.indexOf(h.id) > -1 || (st.fate && st.fate[h.id])) setFate(h.id, 0); });
+  st.history = sortHist(st.history.concat(add));
   // Début du programme : le dernier cycle relancé, sinon la date la plus ancienne
   var mine = st.cycle || 0;
   if(start && (!st.start || wasEmpty || cycle > mine || (cycle === mine && start < st.start))){ st.start = start; st.cycle = cycle; }
@@ -1723,16 +1932,19 @@ function mergeData(inc, gone, start, cycle){
   saveSt(); renderAll();
   toast(add.length ? plur(add.length, "séance ajoutée") + ". Total : " + st.history.length + "." : "Tout était déjà là, rien à ajouter.");
 }
+function cleanHist(l){
+  return giveIds(l.map(function(h){
+      var en = {}; Object.keys(h.entries || {}).forEach(function(k){ var v = h.entries[k]; if(v && /^[a-z][a-z0-9]*$/.test(k)){ en[k] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; if(Array.isArray(v.sets)) en[k].sets = v.sets.filter(Boolean).map(function(x){ return {kg:String(x.kg || ""), r:String(x.r || "")}; }); } });
+      var o = {date:h.date, type:h.type, entries:en}; if(+h.dur > 0) o.dur = Math.round(+h.dur); if(+h.total){ o.done = +h.done || 0; o.total = +h.total; }
+      if(typeof h.id === "string" && h.id) o.id = h.id; if(+h.at) o.at = +h.at; if(+h.ed) o.ed = +h.ed; return o;
+    }));
+}
 function importData(file){
   var fr = new FileReader();
   fr.onload = function(){
     var s = null; try{ s = JSON.parse(fr.result); }catch(e){}
     if(!s || !Array.isArray(s.history) || !s.history.every(function(h){ return h && okDate(h.date) && LBL.hasOwnProperty(h.type); })){ toast("Ce fichier n’est pas une sauvegarde valide."); return; }
-    var inc = giveIds(s.history.map(function(h){
-      var en = {}; ALLX.forEach(function(e){ var v = h.entries && h.entries[e.id]; if(v){ en[e.id] = {kg:String(v.kg || ""), reps:String(v.reps || "")}; if(Array.isArray(v.sets)) en[e.id].sets = v.sets.filter(Boolean).map(function(x){ return {kg:String(x.kg || ""), r:String(x.r || "")}; }); } });
-      var o = {date:h.date, type:h.type, entries:en}; if(+h.dur > 0) o.dur = Math.round(+h.dur); if(+h.total){ o.done = +h.done || 0; o.total = +h.total; }
-      if(typeof h.id === "string" && h.id) o.id = h.id; if(+h.at) o.at = +h.at; return o;
-    }));
+    var inc = cleanHist(s.history);
     mergeWeights(s.weights);
     if(s.notes && typeof s.notes === "object"){ st.notes = st.notes || {}; Object.keys(s.notes).forEach(function(k){ if(exById(k) && typeof s.notes[k] === "string" && !st.notes[k]) st.notes[k] = s.notes[k].slice(0, 80); }); }
     mergeData(inc, Array.isArray(s.gone) ? s.gone.filter(function(x){ return typeof x === "string"; }) : [], okDate(s.start) ? s.start : null, +s.cycle || 0);
@@ -1805,10 +2017,11 @@ document.addEventListener("click", function(ev){
   if(t.classList.contains("hsum")){ openSessSum(+t.getAttribute("data-i")); return; }
   if(t.classList.contains("del")){
     var h = st.history[+t.getAttribute("data-i")];
-    if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b|c)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.gone.push(h.id); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
+    if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b|c)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ setFate(h.id, 1); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
     return;
   }
-  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ var keepP = st.profile, keepN = st.notes, keepF = st.pref; st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], weights:[], dirty:0}; if(keepP) st.profile = keepP; st.notes = keepN; st.pref = keepF; st.plan = {}; wtOpen = false; saveSt(); renderAll(); toast("Historique effacé."); } return; }
+  if(t.id === "resetBtn"){ if(confirm("Effacer tout l’historique et repartir de zéro ?")){ var old = st, keepP = st.profile, keepN = st.notes, keepF = st.pref; st = {start:null, history:[], draft:{}, checks:{}, fold:{}, show:{}, gone:[], weights:[], dirty:0}; if(keepP) st.profile = keepP; st.notes = keepN; st.pref = keepF; st.mt = old.mt; st.loud = old.loud; st.fate = old.fate || {}; st.cycle = Date.now();
+    old.history.forEach(function(h){ setFate(h.id, 1); }); (old.weights || []).forEach(function(w){ setFate("w:" + mondayISO(w.date), 1); }); st.plan = {}; wtOpen = false; saveSt(); renderAll(); toast("Historique effacé."); } return; }
 });
 
 // Mémorise les consignes repliées ou dépliées
@@ -1834,6 +2047,7 @@ document.addEventListener("change", function(ev){
   var tg = ev.target; if(!tg.matches || !tg.matches(".notein")) return;
   var k = tg.getAttribute("data-ex"), v = tg.value.trim(); st.notes = st.notes || {};
   if(v) st.notes[k] = v; else delete st.notes[k];
+  touch("notes");
   saveSt(); Array.prototype.forEach.call(document.querySelectorAll('.notein[data-ex="' + k + '"]'), function(o){ o.value = v; });
 });
 document.addEventListener("focusin", function(ev){ if(ev.target.matches && ev.target.matches(".stp input")) ev.target.select(); });
@@ -2085,14 +2299,14 @@ function cleanWeights(a){
     if(!w || !okDate(w.date)) return;
     var kg = numVal(w.kg, 25, 300); if(!kg) return;
     var wk = mondayISO(w.date); if(seen[wk]) return;
-    seen[wk] = 1; out.push({date:w.date, kg:Math.round(kg*10)/10});
+    seen[wk] = 1; var o = {date:w.date, kg:Math.round(kg*10)/10}; if(+w.t) o.t = +w.t; out.push(o);
   });
   return out.sort(function(x,y){ return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
 }
 function mergeWeights(a){
   var inc = cleanWeights(a), map = {};
   (Array.isArray(st.weights) ? st.weights : []).forEach(function(w){ if(w && okDate(w.date)) map[mondayISO(w.date)] = w; });
-  inc.forEach(function(w){ var k = mondayISO(w.date); if(!map[k]) map[k] = w; });
+  inc.forEach(function(w){ var k = mondayISO(w.date); if(!map[k]){ map[k] = w; if(st.fate && st.fate["w:" + k] && st.fate["w:" + k][1]) w.t = Date.now(); } });
   st.weights = cleanWeights(Object.keys(map).map(function(k){ return map[k]; }));
 }
 function fmtKg(n){ return (Math.round(n*10)/10).toFixed(1).replace(".", ","); }
@@ -2161,7 +2375,7 @@ function submitWeight(){
   if(!kg){ toast("Poids entre 25 et 300 kg."); try{ inp.focus(); }catch(e){} return; }
   kg = Math.round(kg*10)/10;
   var found = noteWeight(kg);
-  if(st.profile){ st.profile.weight = kg; applyProgram(); }
+  if(st.profile){ st.profile.weight = kg; touch("profile"); applyProgram(); }
   st.wdirty = true; st.later = false; wtOpen = false;
   saveSt(); renderAll();
   toast((found ? "Poids modifié · " : "Poids ajouté · ") + fmtKg(kg) + " kg");
@@ -2169,7 +2383,7 @@ function submitWeight(){
 function noteWeight(kg){ // une pesée par semaine : renvoie true si celle de la semaine est remplacée
   var d = todayISO(), wk = mondayISO(), arr = Array.isArray(st.weights) ? st.weights : [], found = -1;
   for(var i = 0; i < arr.length; i++){ if(arr[i] && okDate(arr[i].date) && mondayISO(arr[i].date) === wk){ found = i; break; } }
-  if(found >= 0) arr[found] = {date:d, kg:kg}; else arr.push({date:d, kg:kg});
+  if(found >= 0) arr[found] = {date:d, kg:kg, t:Date.now()}; else arr.push({date:d, kg:kg, t:Date.now()});
   st.weights = cleanWeights(arr);
   return found >= 0;
 }
@@ -2285,14 +2499,18 @@ function renderWizard(){
   if(!wzd) return;
   var w = wzd, body = document.getElementById("wizBody"), stp = document.getElementById("wizStep"), bar = document.getElementById("wizProg"), close = document.getElementById("wizClose");
   close.hidden = !w.edit;
-  stp.textContent = w.step === 0 ? "" : w.step >= 6 ? "✓" : w.step + "/5";
-  bar.style.width = Math.round(Math.min(w.step, 6) / 6 * 100) + "%";
+  stp.textContent = !+w.step ? "" : w.step >= 6 ? "✓" : w.step + "/5";
+  bar.style.width = Math.round(Math.min(+w.step || 0, 6) / 6 * 100) + "%";
   var back = w.step > 0 ? '<button type="button" class="btn ghost" data-wz="back">Retour</button>' : "";
   var html = "";
   if(w.step === 0){
     html = '<div class="brand">ObjecFIT</div><h2 class="qt" tabindex="-1">Bienvenue 👋</h2>' +
       '<p class="qs">5 questions · 1 minute.</p>' +
-      '<div class="wizfoot"><button type="button" class="btn" data-wz="start">C’est parti</button></div>';
+      '<div class="wizfoot"><button type="button" class="btn" data-wz="start">C’est parti</button></div>' +
+      '<div class="wizfoot"><button type="button" class="btn ghost full" data-wz="login">J’ai déjà un compte</button></div>';
+  } else if(w.step === "login"){
+    html = '<h2 class="qt" tabindex="-1">' + (acMode === "newpw" ? 'Nouveau mot de passe' : 'Votre compte') + '</h2><div class="acc" id="accountWiz"></div>' +
+      '<div class="wizfoot"><button type="button" class="btn ghost" data-wz="nologin">Retour</button></div>';
   } else if(w.step === 1){
     html = '<h2 class="qt" tabindex="-1">Vous</h2>' +
       '<input class="wizin" id="wizName" type="text" inputmode="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="Prénom" aria-label="Prénom" value="' + esc(w.name) + '">' +
@@ -2317,7 +2535,7 @@ function renderWizard(){
       '<div class="sumcard">' + rows + '</div>' +
       '<div class="wizfoot">' + back + '<button type="button" class="btn" data-wz="finish">' + (w.edit ? 'Enregistrer' : 'Voir') + '</button></div>';
   }
-  body.innerHTML = html;
+  body.innerHTML = html; if(w.step === "login") renderAccount();
   var wz = document.getElementById("wizard"); if(wz) wz.scrollTop = 0;
   if(w.step === 1){
     var inp = document.getElementById("wizName");
@@ -2346,9 +2564,10 @@ function finishWizard(){
   var wk = numVal(w.weight,25,300), hc = numVal(w.height,100,240), ag = numVal(w.age,10,110);
   if(old && (old.goal !== w.goal || old.equip !== w.equip) && inProgress() && !confirm("Une séance est en cours. Changer d’objectif ou de matériel efface ses séries. Continuer ?")) return;
   st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, weight:wk, height:hc, age:ag, since:(st.profile && st.profile.since) || todayISO()};
+  touch("profile");
   var sameBase = !!old && old.goal === st.profile.goal && old.equip === st.profile.equip;
   if(old && !sameBase){
-    st.plan = {}; st.pref = {}; st.draft = {}; st.checks = {}; st.fold = {}; st.show = {}; st.cur = null;
+    st.plan = {}; st.pref = {}; touch("pref"); st.draft = {}; st.checks = {}; st.fold = {}; st.show = {}; st.cur = null;
     if(st.extra) st.extra = {};
   }
   if(wk && (!old || numVal(old.weight,25,300) !== wk)){ noteWeight(Math.round(wk*10)/10); if(was){ st.wdirty = true; st.later = false; } }
@@ -2366,6 +2585,8 @@ document.getElementById("wizard").addEventListener("click", function(ev){
   if(b.classList.contains("opt")){ wzd[b.getAttribute("data-k")] = b.getAttribute("data-v"); renderWizard(); return; }
   var a = b.getAttribute("data-wz");
   if(a === "start"){ wzd.step = 1; renderWizard(); }
+  else if(a === "login"){ acMode = "in"; acMsg = ""; wzd.step = "login"; renderWizard(); }
+  else if(a === "nologin"){ acMode = "in"; acMsg = ""; if(st.profile){ closeWizard(); renderAll(); begin(); } else { wzd.step = 0; renderWizard(); } }
   else if(a === "back"){ if(wzd.step > 0){ wzd.step--; renderWizard(); } }
   else if(a === "next"){ nextWizard(); }
   else if(a === "finish"){ finishWizard(); }
@@ -2379,9 +2600,11 @@ function begin(){
   // Repos en cours quand l’app a été fermée : on le reprend
   if(st.rest > Date.now() + 1000 && st.rest < Date.now() + 900000 && inProgress()){ timerEnd = st.rest; runTimer(); } else if(st.rest) st.rest = 0;
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
-  putCopy();
+  putCopy(); syncNow();
 }
-if(st.profile) begin();
+var linkMsg = readLink();
+if(linkMsg !== null){ openWizard(false); acMsg = linkMsg; wzd.step = "login"; renderWizard(); }
+else if(st.profile) begin();
 else if(st.history.length) openWizard(false);
 else restoreCopy(function(ok){
   if(!ok){ openWizard(false); return; }
