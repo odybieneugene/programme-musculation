@@ -416,6 +416,24 @@ body.ssopen{overflow:hidden}
 .ssrow b{color:#fff;font-weight:700;text-align:right}
 .ssempty{padding:14px 0;color:var(--muted);font-size:13px}
 .ssclose{margin-top:16px}
+/* ---------- Avatar et page Compte ---------- */
+header.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.suivitop{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.suivitop .sec{margin:0}
+.avbtn{position:relative;flex:0 0 44px;width:44px;height:44px;margin:0 -4px 0 0;padding:4px;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.avc{display:flex;align-items:center;justify-content:center;width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:#2a1a16;border:1.5px solid var(--acc);color:var(--txt);font-size:15px;font-weight:800;line-height:1}
+.avc.em{font-size:19px;background:#212631}
+.avdot{position:absolute;right:4px;bottom:4px;width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);background:var(--ok)}.avdot.bad{background:var(--acc2)}
+#acctSheet{position:fixed;inset:0;z-index:112;background:rgba(6,8,12,.88);backdrop-filter:blur(10px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+#acctSheet[hidden]{display:none}
+.achead{display:flex;align-items:center;gap:14px;padding:18px}
+.achead .avc{width:60px;height:60px;flex:0 0 60px;font-size:25px;border-width:2px}.achead .avc.em{font-size:32px}
+.achead h3{margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}.achead p{margin:3px 0 0;color:var(--muted);font-size:12.5px;font-weight:600}
+.acsec{padding:14px 18px;border-top:1px solid var(--line)}.acsec>h4{margin:0 0 10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
+.avpick button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#212631;color:var(--txt);font-family:inherit;font-size:21px;font-weight:800;line-height:1;padding:0;cursor:pointer}
+.avpick button.ini{font-size:16px}.avpick button.on{border-color:var(--acc);background:#2a1a16;box-shadow:0 0 0 2px rgba(255,90,54,.3)}
+.acc .danger{width:100%;min-height:48px;margin-top:10px;border:1px solid #6b2a2a;border-radius:14px;background:#241315;color:#ff9b9b;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.acc .btn.full+.btn.full{margin-top:10px}
 /* ---------- Compte ---------- */
 .acc p{margin:0 0 12px}.acc form{display:grid;gap:10px}
 .acc input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#10131a;color:var(--txt);font-family:inherit;font-size:16px}
@@ -466,6 +484,7 @@ body.ssopen{overflow:hidden}
   <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 688 150" role="img" aria-label="ObjecFIT"><g transform="translate(0 0)"><g><circle cx="50" cy="50" r="42.5" fill="none" stroke="#f2f1ec" stroke-width="16"/><g fill="#f2f1ec"><rect x="46" y="8" width="8" height="17" rx="2"/><rect x="46" y="75" width="8" height="17" rx="2"/></g><g fill="#ff5a36"><rect x="28" y="45.5" width="44" height="9"/><rect x="30.5" y="32" width="11.5" height="36" rx="3"/><rect x="58" y="32" width="11.5" height="36" rx="3"/><rect x="22" y="40" width="9" height="21" rx="2.5"/><rect x="69" y="40" width="9" height="21" rx="2.5"/></g></g></g><path fill="#f2f1ec" d="M162.43 101.57Q157.14 101.57 152.43 100.21Q147.71 98.86 144 96.5Q140.29 94.14 137.86 91Q135.43 87.86 134.71 84.29L140.14 82.86L138.29 99.86H114V-5.71H140.71V42.29L135 40.43Q135.86 36.57 138.36 33.29Q140.86 30 144.43 27.5Q148 25 152.43 23.64Q156.86 22.29 161.71 22.29Q171.57 22.29 179.07 27.36Q186.57 32.43 190.93 41.43Q195.29 50.43 195.29 62Q195.29 73.57 191 82.5Q186.71 91.43 179.29 96.5Q171.86 101.57 162.43 101.57ZM154.71 79.71Q159.29 79.71 162.5 77.5Q165.71 75.29 167.5 71.36Q169.29 67.43 169.29 62Q169.29 56.43 167.57 52.43Q165.86 48.43 162.57 46.36Q159.29 44.29 154.71 44.29Q150.14 44.29 146.86 46.36Q143.57 48.43 141.79 52.43Q140 56.43 140 62Q140 67.43 141.79 71.36Q143.57 75.29 146.86 77.5Q150.14 79.71 154.71 79.71ZM202 130.71 191.86 110.14Q198.86 110.14 202.64 108.57Q206.43 107 207.86 103Q209.29 99 209.29 91.57V23.86H235.86V97.86Q235.86 109.71 232.07 116.93Q228.29 124.14 220.79 127.43Q213.29 130.71 202 130.71ZM223 9.43Q215.71 9.43 211.71 6.07Q207.71 2.71 207.71 -3.43Q207.71 -9.14 211.79 -12.79Q215.86 -16.43 223 -16.43Q230.14 -16.43 234.21 -13.07Q238.29 -9.71 238.29 -3.43Q238.29 2.29 234.14 5.86Q230 9.43 223 9.43ZM290.86 101.43Q277.86 101.43 268.43 96.36Q259 91.29 253.86 82.36Q248.71 73.43 248.71 62Q248.71 53.43 251.57 46.14Q254.43 38.86 259.57 33.5Q264.71 28.14 271.79 25.21Q278.86 22.29 287.29 22.29Q295.57 22.29 302.36 25.14Q309.14 28 314.07 33.29Q319 38.57 321.64 45.71Q324.29 52.86 324 61.43L323.86 67.43H263.86L260.57 54.14H302.57L300 57V54.29Q300 51.14 298.36 48.79Q296.71 46.43 294 45.14Q291.29 43.86 287.86 43.86Q283 43.86 279.79 45.79Q276.57 47.71 274.86 51.29Q273.14 54.86 273.14 59.86Q273.14 65.57 275.5 69.71Q277.86 73.86 282.5 76.14Q287.14 78.43 293.86 78.43Q298.29 78.43 301.64 77.29Q305 76.14 308.86 73.29L321.14 90.57Q316.14 94.57 311.07 96.93Q306 99.29 301 100.36Q296 101.43 290.86 101.43ZM369.86 101.43Q358.57 101.43 349.64 96.29Q340.71 91.14 335.57 82.21Q330.43 73.29 330.43 61.86Q330.43 50.43 335.57 41.5Q340.71 32.57 349.64 27.43Q358.57 22.29 369.86 22.29Q380.14 22.29 388.79 25.57Q397.43 28.86 402.57 35L388.14 52.14Q386.57 50.14 384.14 48.5Q381.71 46.86 378.79 45.93Q375.86 45 372.29 45Q367.57 45 364 47.14Q360.43 49.29 358.5 53.07Q356.57 56.86 356.57 61.71Q356.57 66.57 358.43 70.29Q360.29 74 363.93 76.29Q367.57 78.57 372.29 78.57Q375.86 78.57 378.79 77.71Q381.71 76.86 384.07 75.29Q386.43 73.71 388.14 71.57L402.57 88.86Q397.29 94.86 388.64 98.14Q380 101.43 369.86 101.43Z"/><path fill="#ff5a36" d="M417.29 100V0H445.57V100ZM430.71 63.57V40.86H482.43V63.57ZM430.71 24.43V0H488V24.43ZM505.29 100V76.86H522.71V23.14H505.29V0H568.29V23.14H551V76.86H568.29V100ZM613.71 100V24.43H583.43V0H673.29V24.43H642V100Z"/></svg>
   <h1 id="heroTitle">Prendre du muscle</h1>
   <p id="hdrSub">3 séances · 45–60 min · 12 sem.</p>
+  <button type="button" class="avbtn" aria-label="Mon compte"></button>
 </header>
 
 <nav class="tabs"><div class="wrap">
@@ -573,7 +592,7 @@ body.ssopen{overflow:hidden}
 </section>
 
 <section class="view" id="view-suivi">
-  <h2 class="sec" style="margin-top:0">Suivi</h2>
+  <div class="suivitop"><h2 class="sec">Suivi</h2><button type="button" class="avbtn" aria-label="Mon compte"></button></div>
   <div class="stats">
     <div class="stat"><b id="stTotal">0</b><span>Séances</span></div>
     <div class="stat"><b id="stWeek">0</b><span>Semaine</span></div>
@@ -584,8 +603,6 @@ body.ssopen{overflow:hidden}
     <div class="chips" id="weekDots"></div>
     <p style="margin-top:10px;font-size:13px;color:var(--muted)" id="weekMsg"></p>
   </div>
-  <h2 class="sec">Compte</h2>
-  <div class="card acc" id="account"></div>
   <h2 class="sec">Poids</h2>
   <div class="card wtcard" id="weightCard"></div>
   <h2 class="sec">Progrès</h2>
@@ -645,6 +662,14 @@ body.ssopen{overflow:hidden}
   <div class="ssbox">
     <div class="sshead"><span class="ssbadge" id="ssBadge"></span><div><h3 id="ssTitle"></h3><p id="ssSub"></p></div><button class="ssx" id="ssX" type="button" aria-label="Fermer">×</button></div>
     <div class="ssbody"><div class="sstats" id="ssStats"></div><div class="sslist" id="ssList"></div><button class="btn ghost full ssclose" id="ssEdit" type="button">Corriger les séries</button><button class="btn full ssclose" id="ssClose" type="button">Fermer</button></div>
+  </div>
+</div>
+<div id="acctSheet" hidden role="dialog" aria-modal="true" aria-labelledby="acName">
+  <div class="ssbox">
+    <div class="achead"><span class="avc" id="acAv"></span><div><h3 id="acName" tabindex="-1"></h3><p id="acSub"></p></div><button class="ssx" id="acX" type="button" aria-label="Fermer">×</button></div>
+    <div class="acsec"><h4>Avatar</h4><div class="avpick" id="avPick"></div></div>
+    <div class="acsec acc"><h4>Compte en ligne</h4><div id="account"></div></div>
+    <div class="acsec"><h4>Profil</h4><button type="button" class="btn ghost full" id="acProg">Prénom et programme</button></div>
   </div>
 </div>
 <div id="progDetails" class="pdet" hidden role="dialog" aria-modal="true" aria-labelledby="pdetTitle"><div class="pdetbox"><div class="pdethead"><div><span class="pdetkicker">PROGRAMME</span><h2 id="pdetTitle"></h2></div><button type="button" class="ssx" id="pdetClose" aria-label="Fermer">×</button></div><div class="pdetbody" id="pdetBody"></div></div></div>
@@ -1321,7 +1346,7 @@ function pack(){
 }
 function cleanProfile(p){
   if(!p || typeof p !== "object" || !GOALLBL.hasOwnProperty(p.goal) || !LEVELLBL.hasOwnProperty(p.level) || !EQUIPLBL.hasOwnProperty(p.equip)) return null;
-  return {name:cleanName(p.name) || "Vous", goal:p.goal, level:p.level, days:+p.days === 4 ? 4 : 3, equip:p.equip, weight:numVal(p.weight,25,300), height:numVal(p.height,100,240), age:numVal(p.age,10,110), since:okDate(p.since) ? p.since : todayISO()};
+  return {name:cleanName(p.name) || "Vous", goal:p.goal, level:p.level, days:+p.days === 4 ? 4 : 3, equip:p.equip, weight:numVal(p.weight,25,300), height:numVal(p.height,100,240), age:numVal(p.age,10,110), since:okDate(p.since) ? p.since : todayISO(), avatar:AVATARS.indexOf(p.avatar) > -1 ? p.avatar : ""};
 }
 function strMap(o){ var r = {}; if(o && typeof o === "object") Object.keys(o).forEach(function(k){ if(/^[a-z][a-z0-9]*$/.test(k) && typeof o[k] === "string" && o[k]) r[k] = o[k].slice(0, 80); }); return r; }
 // Réunit la sauvegarde en ligne et celle de l’appareil. first : premier branchement de cet appareil.
@@ -1397,17 +1422,49 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden &&
 // ---------- Écran du compte (Suivi, et questionnaire d’arrivée)
 function whenTxt(t){ var d = new Date(t), k = iso(d); return (k === todayISO() ? "aujourd’hui" : "le " + frDate(k)) + " à " + d.getHours() + " h " + ("0" + d.getMinutes()).slice(-2); }
 function renderAccount(){
+  renderAvatar();
   ["account", "accountWiz"].forEach(function(id){ var box = document.getElementById(id); if(!box) return; if(box.contains(document.activeElement) && document.activeElement.tagName === "INPUT" && acKeep) return; box.innerHTML = accountHtml(id); });
 }
 var acKeep = true;
+// Avatar : l’initiale du prénom, ou un dessin au choix. Il est gardé avec le profil.
+var AVATARS = ["💪","🏋️","🔥","⚡","🦁","🐺","🦍","🐻","🦅","🚀","🎯"];
+function avText(){ var p = st.profile; return p && AVATARS.indexOf(p.avatar) > -1 ? p.avatar : ""; }
+function avIni(){ var p = st.profile; return p && p.name ? Array.from(p.name)[0].toUpperCase() : "?"; }
+function renderAvatar(){
+  var e = avText(), bad = C.err && C.err !== "net";
+  Array.prototype.forEach.call(document.querySelectorAll(".avbtn"), function(b){
+    b.innerHTML = '<span class="avc' + (e ? ' em' : '') + '">' + (e || esc(avIni())) + '</span>' + (C.s || C.err === "out" ? '<span class="avdot' + (bad ? ' bad' : '') + '"></span>' : '');
+    b.setAttribute("aria-label", "Mon compte" + (bad ? " : à vérifier" : C.s ? " : connecté" : ""));
+  });
+  var a = document.getElementById("acAv"); a.className = "avc" + (e ? " em" : ""); a.textContent = e || avIni();
+  document.getElementById("acName").textContent = st.profile ? st.profile.name : "Mon compte";
+  document.getElementById("acSub").textContent = plur(st.history.length, "séance") + (C.s ? " · compte connecté" : " · sans compte");
+  document.getElementById("avPick").innerHTML = [""].concat(AVATARS).map(function(x){ return '<button type="button" class="' + (x ? "" : "ini") + (x === e ? " on" : "") + '" data-av="' + x + '" aria-pressed="' + (x === e) + '" aria-label="' + (x ? "Avatar " + x : "Mon initiale") + '">' + (x || esc(avIni())) + '</button>'; }).join("");
+}
+function openAccount(){
+  if(!C.s){ acMode = "in"; } else if(acMode !== "chpw") acMode = "in"; acMsg = "";
+  renderAvatar(); acShow(""); var b = document.getElementById("acctSheet"); b.hidden = false; b.scrollTop = 0; document.body.classList.add("ssopen");
+  document.getElementById("acName").focus({preventScroll:true});
+}
+function closeAccount(){ var b = document.getElementById("acctSheet"); if(b.hidden) return; b.hidden = true; acMode = "in"; acMsg = ""; document.body.classList.remove("ssopen"); }
+document.addEventListener("click", function(ev){
+  var t = ev.target, b = t.closest ? t.closest("button") : null;
+  if(t.id === "acctSheet"){ closeAccount(); return; } if(!b) return;
+  if(b.classList.contains("avbtn")) openAccount();
+  else if(b.id === "acX") closeAccount();
+  else if(b.id === "acProg"){ closeAccount(); openWizard(true); }
+  else if(b.hasAttribute("data-av") && st.profile){ st.profile.avatar = b.getAttribute("data-av"); touch("profile"); saveSt(); renderAvatar(); }
+});
+document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeAccount(); });
 function accountHtml(id){
   var dis = acBusy ? " disabled" : "", msg = '<p class="amsg" role="status">' + esc(acMsg) + '</p>';
   var mail = '<input type="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="E-mail" aria-label="E-mail" value="' + esc(acMail) + '">';
   var pw = function(ph, ac){ return '<input type="password" name="pw" autocomplete="' + ac + '" placeholder="' + ph + '" aria-label="' + ph + '">'; };
   if(acMode === "newpw") return '<form data-ac="newpw">' + pw("Nouveau mot de passe (8 caractères min.)", "new-password") + msg + '<button class="btn full"' + dis + '>Enregistrer</button></form>';
+  if(C.s && acMode === "chpw") return '<form data-ac="chpw">' + mail.replace("<input", '<input readonly').replace(/value="[^"]*"/, 'value="' + esc(C.s.mail) + '"') + pw("Nouveau mot de passe (8 caractères min.)", "new-password") + msg + '<button class="btn full"' + dis + '>Changer le mot de passe</button></form><div class="alinks"><button type="button" class="link" data-ac="m-in">Retour</button></div>';
   if(C.s){
     var bad = !!C.err, state = syncing ? "Sauvegarde en cours…" : C.err === "net" ? "Pas de réseau : la sauvegarde partira plus tard." : C.err ? "La sauvegarde n’a pas pu partir. Nouvel essai bientôt." : C.at ? "✓ Sauvegardé " + whenTxt(C.at) : "Connecté";
-    return '<div class="amail">' + esc(C.s.mail) + '</div><p class="astate' + (bad ? " bad" : "") + '" role="status">' + state + '</p><button type="button" class="btn ghost full" data-ac="sync">Sauvegarder maintenant</button><div class="alinks"><button type="button" class="link" data-ac="out">Se déconnecter</button><button type="button" class="link" data-ac="del">Supprimer mon compte</button></div>';
+    return '<div class="amail">' + esc(C.s.mail) + '</div><p class="astate' + (bad ? " bad" : "") + '" role="status">' + state + '</p><button type="button" class="btn ghost full" data-ac="sync">Sauvegarder maintenant</button><button type="button" class="btn ghost full" data-ac="m-chpw">Changer mon mot de passe</button><button type="button" class="btn ghost full" data-ac="out">Se déconnecter</button><button type="button" class="danger" data-ac="del">Supprimer mon compte</button>';
   }
   var head = C.err === "out" && !acMsg ? '<p class="amsg">Reconnectez-vous pour reprendre la sauvegarde en ligne.</p>' : "";
   if(acMode === "forgot") return '<form data-ac="forgot"><p>Vous recevrez un lien pour choisir un nouveau mot de passe.</p>' + mail + msg + '<button class="btn full"' + dis + '>Recevoir le lien</button></form><div class="alinks"><button type="button" class="link" data-ac="m-in">Retour</button></div>';
@@ -1436,7 +1493,7 @@ document.addEventListener("submit", function(ev){
   var say = function(x){ f.querySelector(".amsg").textContent = x; }; // sans vider les champs
   if(f.email && !/^\S+@\S+\.\S+$/.test(mail)) return say("Indiquez votre e-mail.");
   if(f.pw && !pw) return say("Indiquez votre mot de passe.");
-  if((m === "up" || m === "newpw") && pw.length < 8) return say("Choisissez au moins 8 caractères.");
+  if((m === "up" || m === "newpw" || m === "chpw") && pw.length < 8) return say("Choisissez au moins 8 caractères.");
   if(m === "up" && !f.ok.checked) return say("Cochez la case pour accepter l’enregistrement en ligne.");
   acBusy = true; Array.prototype.forEach.call(f.querySelectorAll("button"), function(b){ b.disabled = true; });
   var fail = function(e){ acShow(acErr(e)); };
@@ -1448,6 +1505,7 @@ document.addEventListener("submit", function(ev){
     var u = j && (j.user || j); acMode = "in";
     acShow(u && Array.isArray(u.identities) && !u.identities.length ? "Cet e-mail a déjà un compte : connectez-vous." : "Compte créé. Ouvrez l’e-mail reçu, touchez le lien, puis revenez vous connecter ici."); }).catch(fail);
   else if(m === "forgot") api("/auth/v1/recover?redirect_to=" + encodeURIComponent(here()), {method:"POST", body:{email:mail}}).then(function(){ acMode = "in"; acShow("Si un compte existe, l’e-mail est parti. Touchez le lien reçu."); }).catch(fail);
+  else if(m === "chpw") authed("/auth/v1/user", {method:"PUT", body:{password:pw}}).then(function(){ acMode = "in"; acShow(""); toast("Mot de passe changé ✓"); }).catch(function(e){ if(e.out){ acMode = "in"; acShow("Reconnectez-vous d’abord."); } else fail(e); });
   else if(m === "newpw") api("/auth/v1/user", {method:"PUT", body:{password:pw}}, recTok).then(function(){ recTok = null; acMode = "in"; acShow("Mot de passe changé. Connectez-vous ici ou dans l’app."); }).catch(function(e){ acShow(e.status === 401 || e.status === 403 ? "Ce lien a expiré. Demandez-en un nouveau." : acErr(e)); });
 });
 document.addEventListener("click", function(ev){
@@ -2563,7 +2621,7 @@ function finishWizard(){
   var was = !!st.profile, old = st.profile ? Object.assign({}, st.profile) : null;
   var wk = numVal(w.weight,25,300), hc = numVal(w.height,100,240), ag = numVal(w.age,10,110);
   if(old && (old.goal !== w.goal || old.equip !== w.equip) && inProgress() && !confirm("Une séance est en cours. Changer d’objectif ou de matériel efface ses séries. Continuer ?")) return;
-  st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, weight:wk, height:hc, age:ag, since:(st.profile && st.profile.since) || todayISO()};
+  st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, weight:wk, height:hc, age:ag, since:(st.profile && st.profile.since) || todayISO(), avatar:(old && old.avatar) || ""};
   touch("profile");
   var sameBase = !!old && old.goal === st.profile.goal && old.equip === st.profile.equip;
   if(old && !sameBase){
