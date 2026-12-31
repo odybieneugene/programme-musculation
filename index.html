@@ -377,8 +377,13 @@ body.ssopen{overflow:hidden}
 .sshead p{margin:3px 0 0;color:var(--muted);font-size:12px;font-weight:600}
 .ssx{margin-left:auto;border:none;background:#202530;color:var(--txt);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:0 0 34px;display:flex;align-items:center;justify-content:center}
 .ssbody{padding:0 18px 18px}
-.sslist{border-top:1px solid var(--line)}
-.ssrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sslist{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:14px}
+.sscard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#171a21;min-width:0}
+.sscard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#14171c}
+.ssval{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 9px;font-size:12.5px;font-weight:800;color:#f2f1ec;line-height:1.2}
+.ssval span{min-width:0;overflow-wrap:anywhere}
+.ssval i{font-style:normal;color:var(--ok);font-size:11px;flex:0 0 21px;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--ok);display:flex;align-items:center;justify-content:center;background:#173a2d}
+.ssrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;grid-column:1/-1}
 .ssrow span{color:#c9cfda}
 .ssrow b{color:#fff;font-weight:700;text-align:right}
 .ssempty{padding:14px 0;color:var(--muted);font-size:13px}
@@ -1123,10 +1128,22 @@ function renderHomeSessions(){
   document.getElementById("lsChips").innerHTML = chips;
   Array.prototype.forEach.call(document.querySelectorAll("#lsChips .sschip.done"), function(b){ b.onclick = function(){ openSessSum(+b.getAttribute("data-h")); }; });
 }
+function shortResult(ex, en){
+  if(timed(ex)) return en.reps ? en.reps + (/s/.test(en.reps) ? "" : " s") : "";
+  var ss = entrySets(en), kgs = ss.map(function(x){ return x.kg; }).filter(Boolean);
+  if(kgs.length && kgs.every(function(x){ return x === kgs[0]; })) return kgs[0] + " kg × " + (en.reps || "");
+  if(!kgs.length) return en.reps || "";
+  return ss.map(function(x){ return (x.kg ? x.kg + " kg × " : "") + x.r; }).join(" · ");
+}
 function openSessSum(i){
   var it = st.history[i]; if(!it) return;
   var entries = it.entries || {}, lines = "";
-  for(var k in entries){ var ex = exById(k), en = entries[k]; if(ex) lines += '<div class="ssrow"><span>' + esc(ex.name) + '</span><b>' + esc(describe(ex, en)) + '</b></div>'; }
+  for(var k in entries){
+    var ex = exById(k), en = entries[k]; if(!ex) continue;
+    var src = IMG[ex.img || ex.id] || IMG[ex.id], val = shortResult(ex, en);
+    if(src) lines += '<div class="sscard"><img src="' + src + '" alt="' + esc(ex.name) + ' : illustration du mouvement"><div class="ssval"><span>' + esc(val) + '</span><i>✓</i></div></div>';
+    else lines += '<div class="ssrow"><span>' + esc(ex.name) + '</span><b>' + esc(describe(ex, en)) + '</b></div>';
+  }
   var done = typeof it.done === "number" ? it.done : Object.keys(entries).length;
   var total = it.total || EX.filter(function(e){ return e.s === it.type; }).length;
   document.getElementById("ssBadge").textContent = it.type;
