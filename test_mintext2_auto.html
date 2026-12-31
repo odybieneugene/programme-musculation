@@ -912,12 +912,12 @@ function setsHtml(e){
     return '<div class="stp"><button class="dec"' + a + ' aria-label="Diminuer : ' + of + '">−</button><input type="text" inputmode="' + mode + '" autocomplete="off"' + a + ' aria-label="' + of + '" value="' + esc(v) + '" placeholder="–"><button class="inc"' + a + ' aria-label="Augmenter : ' + of + '">+</button></div>';
   };
   var sets = getSets(e), c = t ? " t" : "";
-  return rampHtml(e) + '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>Charge (kg)</span>') + '<span>' + (t ? 'Durée (s)' : 'Répétitions') + '</span><span>Fait</span></div>' +
+  return rampHtml(e) + '<div class="srow h' + c + '"><span></span>' + (t ? '' : '<span>kg</span>') + '<span>' + (t ? 's' : 'reps') + '</span><span>✓</span></div>' +
     sets.map(function(x, i){
       return '<div class="srow' + c + (x.ok ? ' ok' : '') + '"><b>' + (i+1) + '</b>' + (t ? '' : stp("kg", i, x.kg, "charge", "decimal")) + stp("r", i, x.r, u.toLowerCase(), "numeric") +
         '<button class="sok" data-id="' + e.id + '" data-i="' + i + '" aria-pressed="' + !!x.ok + '" aria-label="Série ' + (i+1) + ' faite">✓</button></div>';
     }).join("") +
-    '<div class="sedit"><button class="link addset" data-id="' + e.id + '">+ Ajouter une série</button>' + (sets.length > 1 ? '<button class="link delset" data-id="' + e.id + '">Retirer la dernière</button>' : '') + '</div>';
+    '<div class="sedit"><button class="link addset" data-id="' + e.id + '">+ Série</button>' + (sets.length > 1 ? '<button class="link delset" data-id="' + e.id + '">− Série</button>' : '') + '</div>';
 }
 // Exercice terminé : le bloc se replie, un appui sur son titre le rouvre
 function foldEx(e){
