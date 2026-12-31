@@ -832,14 +832,27 @@ function busyHtml(e){
   return h || "<p>Dernier exercice.</p>";
 }
 function after(e){ // prochain exercice pas encore fait, placé dessous
-  var l = ordered(e.s), k = l.indexOf(e);
+  var l = ordered(e.s), k = -1;
+  for(var j=0;j<l.length;j++){ if(l[j].id === e.id){ k = j; break; } }
+  if(k < 0) return null;
   for(var i=k+1;i<l.length;i++) if(!st.checks[l[i].id]) return l[i];
   return null;
 }
+function setAlt(p, slotId, actualId){ if(actualId === slotId) delete p.alt[slotId]; else p.alt[slotId] = actualId; }
+function slotBusy(e){ return !!st.checks[e.id] || !!st.draft[e.id]; }
 function swapEx(e, to){
-  var p = plan(e.s); if(to === e.id) delete p.alt[e.id]; else p.alt[e.id] = to;
-  delete st.draft[e.id]; delete st.fold[e.id]; saveSt(); renderLists();
-  document.getElementById("ex-" + e.id).scrollIntoView({block:"start"}); toast(to === e.id ? e.name : cur(e).name + " ↔ " + e.name);
+  var p = plan(e.s), from = cur(e).id;
+  if(from === to) return;
+  var list = EX.filter(function(x){ return x.s === e.s; }), other = null;
+  for(var i=0;i<list.length;i++){ if(list[i].id !== e.id && cur(list[i]).id === to){ other = list[i]; break; } }
+  if(other && slotBusy(other)){ toast("Exercice déjà commencé."); return; }
+  setAlt(p, e.id, to); delete st.draft[e.id]; delete st.fold[e.id]; delete st.checks[e.id]; delete st.show[e.id];
+  if(other){
+    setAlt(p, other.id, from); delete st.draft[other.id]; delete st.fold[other.id]; delete st.checks[other.id]; delete st.show[other.id];
+  }
+  saveSt(); renderLists();
+  var sc = document.getElementById("ex-" + e.id); if(sc) sc.scrollIntoView({block:"start"});
+  toast(other ? cur(e).name + " ↔ " + cur(other).name : (to === e.id ? e.name : cur(e).name + " ↔ " + e.name));
 }
 function postpone(e){
   var nx = after(e); if(!nx) return;
@@ -1003,7 +1016,7 @@ function toggleSet(e, i){
 function afterSet(e, i, x){
   if(!st.checks[e.id]){ startTimer(e.sec); toast("Série " + (i+1) + " : " + (timed(e) ? x.r + " s" : (x.kg ? x.kg + " kg × " : "") + x.r) + ". Repos."); return; }
   var nx = nextEx(e.s);
-  if(nx.e){ startTimer(90); toast(cur(e).name + " : terminé. Ensuite : " + cur(nx.e).name + "."); document.getElementById("ex-" + nx.e.id).scrollIntoView({block:"start"}); }
+  if(nx.e){ startTimer(+e.sec || 90); toast(cur(e).name + " : terminé. Ensuite : " + cur(nx.e).name + "."); document.getElementById("ex-" + nx.e.id).scrollIntoView({block:"start"}); }
   else { stopTimer(); var sk = "s" + e.s, sh = document.getElementById(sk);
     if(sh && !xAll(sk)){ xState(sk).open = true; saveSt(); drawExtra(sk); toast("Dernier ✓ · valider"); sh.scrollIntoView({block:"start"}); }
     else { toast("Dernier ✓ · à valider"); document.getElementById("val" + e.s).scrollIntoView({block:"center"}); }
@@ -1778,7 +1791,7 @@ function applyProgram(){
   EX.forEach(function(e){
     if(e.s === "P") return;
     if(p.level === "debutant") e.sets = "2";
-    else if(p.level === "avance" && !timed(e)) e.sets = "4";
+    else if(p.level === "avance") e.sets = "4";
   });
   var dlt = restDelta(p);
   if(dlt) EX.forEach(function(e){
@@ -1786,6 +1799,19 @@ function applyProgram(){
     var base = +e.sec || 0; if(!base) return;
     var ns = Math.max(30, Math.min(180, base + dlt));
     if(ns !== base){ e.sec = ns; e.rest = restTxt(ns); }
+  });
+}
+function syncDraftSets(){
+  if(!st.profile) return;
+  EX.forEach(function(e){
+    if(e.s === "P") return;
+    var d = st.draft[e.id]; if(!d || !Array.isArray(d.sets)) return;
+    var n = +e.sets, a = d.sets.slice();
+    if(a.length > n) a = a.slice(0, n);
+    while(a.length < n){ var z = a[a.length-1]; a.push({kg:z ? z.kg : "", r:z ? z.r : String(parseReps(e.reps)[0] || ""), ok:false}); }
+    var fin = a.length > 0 && a.every(function(x){ return x.ok; });
+    if(fin !== !!st.checks[e.id]){ st.checks[e.id] = fin; if(!fin) delete st.show[e.id]; }
+    st.draft[e.id] = {sets:a};
   });
 }
 // Variantes aux haltères quand on s’entraîne à la maison
@@ -2073,11 +2099,19 @@ function finishWizard(){
   var w = wzd; if(!w) return;
   var nm = cleanName(w.name);
   if(!nm || !w.goal || !w.level || !w.days || !w.equip) return;
-  var was = !!st.profile;
+  var was = !!st.profile, old = st.profile ? Object.assign({}, st.profile) : null;
   var wk = numVal(w.weight,25,300), hc = numVal(w.height,100,240), ag = numVal(w.age,10,110);
   st.profile = {name:nm, goal:w.goal, level:w.level, days:+w.days, equip:w.equip, weight:wk, height:hc, age:ag, since:(st.profile && st.profile.since) || todayISO()};
-  st.plan = {};
-  applyProgram(); saveSt();
+  var sameBase = !!old && old.goal === st.profile.goal && old.equip === st.profile.equip;
+  if(old && !sameBase){
+    st.plan = {}; st.draft = {}; st.checks = {}; st.fold = {}; st.show = {}; st.cur = null;
+    if(st.extra) st.extra = {};
+  } else {
+    st.plan = {};
+  }
+  applyProgram();
+  if(old && sameBase && old.level !== st.profile.level) syncDraftSets();
+  saveSt();
   closeWizard();
   renderAll();
   if(inProgress()){ resume(); }
