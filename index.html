@@ -416,6 +416,18 @@ body.ssopen{overflow:hidden}
 .ssrow b{color:#fff;font-weight:700;text-align:right}
 .ssempty{padding:14px 0;color:var(--muted);font-size:13px}
 .ssclose{margin-top:16px}
+/* ---------- Historique déroulant ---------- */
+#history summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:44px}
+#history summary::-webkit-details-marker{display:none}
+#history summary:after{content:"▼";margin-left:auto;color:var(--muted);font-size:11px;flex:0 0 auto}
+#history details[open]>summary:after{content:"▲"}
+.hall>summary b{display:block;font-size:15px;font-weight:800}.hall>summary small,.hone>summary small{color:var(--muted);font-size:12.5px;font-weight:600}
+.hall[open]>summary{margin-bottom:8px}
+.hone{border-top:1px solid var(--line);padding:6px 0}.hone .d{display:block;font-weight:700;font-size:14px}
+.hone .l{font-size:13px;color:#c9cfda;padding:4px 0 4px 46px;line-height:1.55}
+.hacts{display:flex;gap:22px;padding-left:46px}
+.hacts .link{min-height:44px;padding:0}.hacts .del{width:auto;height:auto;margin:0;font-size:12.5px;line-height:1.2}
+.hmore{padding-top:8px;border-top:1px solid var(--line)}
 /* ---------- Progrès, réglages, bilan ---------- */
 .seg{display:flex;gap:6px;margin:10px 0 2px}
 .seg button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:12px;background:#10131a;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -1584,12 +1596,15 @@ function renderSuivi(){
   document.getElementById("weekMsg").textContent = msg;
   var h = document.getElementById("history");
   if(!st.history.length){ h.innerHTML = '<div class="empty">Aucune séance.</div>'; return; }
-  var out = "";
-  for(var j = st.history.length-1; j >= 0; j--){
-    var it = st.history[j], lines = "";
-    for(var k in it.entries){ var ex = exById(k), en = it.entries[k]; if(ex){ lines += "<div>" + ex.name + " : " + esc(describe(ex, en)) + "</div>"; } }
-    out += '<div class="hitem"><div class="hbadge">' + it.type + '</div><div><div class="d">' + frDate(it.date) + ' — ' + LBL[it.type] + (it.done < it.total ? ' (' + it.done + '/' + it.total + ')' : '') + '</div>' + (lines ? '<div class="l">' + lines + '</div>' : '') + '</div><button class="del" data-i="' + j + '" aria-label="Supprimer la séance du ' + frDate(it.date) + '">×</button></div>';
+  var n = st.history.length, was = h.querySelector(".hall"), open = !!was && was.open, rows = [];
+  for(var j = n-1; j >= 0; j--){
+    var it = st.history[j], lines = "", nb = 0;
+    for(var k in it.entries){ var ex = exById(k), en = it.entries[k]; if(ex){ nb++; lines += "<div>" + ex.name + " : " + esc(describe(ex, en)) + "</div>"; } }
+    rows.push('<details class="hone"><summary><div class="hbadge">' + it.type + '</div><div><span class="d">' + LBL[it.type] + '</span><small>' + frDate(it.date) + ' · ' + (it.done < it.total ? it.done + '/' + it.total + ' exercices' : plur(nb, "exercice")) + (it.dur ? ' · ' + it.dur + ' min' : '') + '</small></div></summary>' +
+      '<div class="l">' + (lines || "Aucun détail.") + '</div><div class="hacts"><button type="button" class="link hsum" data-i="' + j + '">Bilan et correction</button><button type="button" class="link del" data-i="' + j + '" aria-label="Supprimer la séance du ' + frDate(it.date) + '">Supprimer</button></div></details>');
   }
+  var out = '<details class="hall"' + (open ? ' open' : '') + '><summary><div><b>' + plur(n, "séance") + '</b><small>Dernière le ' + frDate(st.history[n-1].date) + '</small></div></summary>' + rows.slice(0, 10).join("") +
+    (rows.length > 10 ? '<details class="hmore"><summary><small>' + (rows.length > 11 ? 'Les ' + (rows.length-10) + ' séances' : 'La séance') + ' d’avant</small></summary>' + rows.slice(10).join("") + '</details>' : '') + '</details>';
   h.innerHTML = out;
 }
 
@@ -1787,6 +1802,7 @@ document.addEventListener("click", function(ev){
   if(t.id === "saveLater"){ st.later = true; saveSt(); renderSave(); return; }
   if(t.id === "expBtn"){ exportData(); return; }
   if(t.id === "impBtn"){ document.getElementById("impFile").click(); return; }
+  if(t.classList.contains("hsum")){ openSessSum(+t.getAttribute("data-i")); return; }
   if(t.classList.contains("del")){
     var h = st.history[+t.getAttribute("data-i")];
     if(h && confirm("Supprimer la " + LBL[h.type].toLowerCase().replace(/ (a|b|c)$/, function(m){ return m.toUpperCase(); }) + " du " + frDate(h.date) + " ?")){ st.gone.push(h.id); st.history.splice(+t.getAttribute("data-i"), 1); st.dirty = Math.min(st.dirty, st.history.length); saveSt(); renderAll(); toast("Séance supprimée."); }
